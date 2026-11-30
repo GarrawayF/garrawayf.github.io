@@ -46,7 +46,7 @@ function EventRow({ event, ended }: { event: SiteEvent; ended: boolean }) {
 
 const isCommunityChat = (event: SiteEvent) => /^第\d+回\s*ギャラ談$/.test(event.title);
 
-const communityHours = "月曜〜金曜 14:00・17:00｜平日1日2回開催中";
+const communityHours = "月曜〜金曜 14:00・17:00｜1日2回開催中";
 
 function CommunityChats({ events, ended = false }: { events: SiteEvent[]; ended?: boolean }) {
   const details = useRef<HTMLDetailsElement>(null);

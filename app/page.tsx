@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import OfficialUpdates from "./official-updates";
 import Link from "next/link";
 import { withBasePath } from "./base-path";
 import { SITE_LINKS } from "./site-links";
 import MobileMenu from "./mobile-menu";
 import Phrase from "./phrase";
+
+export const metadata: Metadata = {
+  description: "Garraway F（ギャラウェイ エフ）は、福岡・天神CLASS 3階にあるトヨタの共創拠点です。交流会「ギャラ談」やイベントを通じて、企業・地域・個人が出会い、社会課題の解決に向けて一緒に挑戦します。",
+  alternates: { canonical: "https://garrawayf.com/" },
+  robots: { index: true, follow: true },
+};
 
 const stats = [
   { value: "25,000+", label: "COMMUNITY MEMBERS", ja: "コミュニティ会員" },

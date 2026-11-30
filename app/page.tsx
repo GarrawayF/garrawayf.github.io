@@ -7,7 +7,7 @@ import MobileMenu from "./mobile-menu";
 import Phrase from "./phrase";
 
 export const metadata: Metadata = {
-  description: "Garraway F（ギャラウェイ エフ）は、福岡・天神CLASS 3階にあるトヨタの共創拠点です。交流会「ギャラ談」やイベントを通じて、企業・地域・個人が出会い、社会課題の解決に向けて一緒に挑戦します。",
+  description: "Garraway F（ギャラウェイ エフ）は、社会課題の解決に挑むトヨタのリビングラボです。福岡・天神CLASS 3階で、地域の課題に向き合う人と企業が出会い、解決のアイデアを一緒に考え、現場で試します。",
   alternates: { canonical: "https://garrawayf.com/" },
   robots: { index: true, follow: true },
 };

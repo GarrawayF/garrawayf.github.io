@@ -7,7 +7,7 @@ import MobileMenu from "./mobile-menu";
 import Phrase from "./phrase";
 
 export const metadata: Metadata = {
-  description: "Garraway F（ギャラウェイ エフ）は、社会課題の解決に挑むトヨタのリビングラボです。福岡・天神CLASS 3階で、地域の課題に向き合う人と企業が出会い、解決のアイデアを一緒に考え、現場で試します。",
+  description: "Garraway F（ギャラウェイ エフ）は、社会課題の解決に挑むトヨタのリビングラボです。福岡・天神CLASS 3階で、企業やスタートアップが地域の人たちと出会い、解決のアイデアを一緒に考え、現場で試します。",
   alternates: { canonical: "https://garrawayf.com/" },
   robots: { index: true, follow: true },
 };

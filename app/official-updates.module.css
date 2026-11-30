@@ -229,3 +229,48 @@
   .listings .prominentEvent { grid-template-columns: minmax(0, 1fr) auto; }
   .prominentEvent .eventDate { padding-bottom: 10px; }
 }
+
+/* Gyaradan is a friendly recurring meetup, separate from the event cards. */
+.communityCard,
+.communitySection {
+  border-color: #302343;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 93% 23%, #fff1a6 0 8px, transparent 9px),
+    radial-gradient(circle at 97% 51%, #ffc1dd 0 13px, transparent 14px),
+    linear-gradient(110deg, #ffe4f1 0%, #f5eaff 54%, #dff5ff 100%);
+  color: #302343;
+  box-shadow: 4px 4px 0 #e5b4d6;
+}
+.communityCard strong::before,
+.communitySection h4::before {
+  content: "✦" / "";
+  display: inline-block;
+  margin-inline-end: .45em;
+  color: #ae3275;
+  font-size: .85em;
+}
+.communityCard:hover { border-color: #8c2861; box-shadow: 4px 4px 0 #d899c1; }
+.communityCard .communityCardAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #772759;
+  color: #fff;
+  text-decoration: none;
+}
+.communitySection .communityChats summary {
+  background: #fff7fb;
+  border-color: #9a5681;
+}
+@media (max-width: 680px) {
+  .communityCard,
+  .communitySection {
+    background: linear-gradient(110deg, #ffe4f1 0%, #f5eaff 54%, #dff5ff 100%);
+    border-radius: 18px;
+  }
+}

@@ -157,7 +157,7 @@ export default function OfficialListings({ notices: builtNotices, events: builtE
         <h3 className={styles.listTitle} id="upcoming-events">開催予定</h3>
         <div className="eventIndexBoard">
           {upcomingHighlights.length > 0 ? (compact ? upcomingHighlights.slice(0, 3) : upcomingHighlights).map((event) => (
-            <EventRow event={event} ended={false} prominent={!compact} key={event.id} />
+            <EventRow event={event} ended={false} prominent key={event.id} />
           )) : !nextChats.length && <p className={styles.empty}>このサイトでご案内している開催予定はありません。</p>}
         </div>
         {compact ? (

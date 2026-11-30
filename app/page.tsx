@@ -7,7 +7,7 @@ import Phrase from "./phrase";
 
 const stats = [
   { value: "25,000+", label: "COMMUNITY MEMBERS", ja: "コミュニティ会員" },
-  { value: "93,105", label: "TOTAL VISITS", ja: "累計来館" },
+  { value: "93,000+", label: "TOTAL VISITS", ja: "累計来館" },
   { value: "100+", label: "CO-CREATIONS", ja: "共創プロジェクト" },
 ];
 

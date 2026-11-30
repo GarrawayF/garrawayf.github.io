@@ -174,3 +174,23 @@
 .communityChats[open] summary {
   margin-bottom: 10px;
 }
+
+.communityCard,
+.communitySection {
+  scroll-margin-top: 112px;
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+  padding: clamp(16px, 2.5vw, 28px);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--ink);
+}
+.communityCard { text-decoration: none; }
+.communityCard:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.communityCard strong,
+.communitySection h4 { font-size: clamp(19px, 2.3vw, 28px); line-height: 1.35; margin: 0; }
+.communitySection > p { margin: 0; }
+.communityCardAction { margin-top: 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.communitySection .communityChats { margin-top: 6px; }

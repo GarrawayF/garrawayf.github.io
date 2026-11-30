@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { formatEventDate, formatEventHours, getEventState, sortEvents } from "./event-schedule";
 import { siteUpdatesSchema, type SiteEvent, type SiteNotice, type SiteUpdates } from "./site-updates-schema";
 import { useEventClock } from "./use-event-clock";
@@ -45,19 +46,39 @@ function EventRow({ event, ended }: { event: SiteEvent; ended: boolean }) {
 
 const isCommunityChat = (event: SiteEvent) => /^第\d+回\s*ギャラ談$/.test(event.title);
 
+const communityHours = "月曜〜金曜 14:00・17:00｜平日1日2回開催中";
+
 function CommunityChats({ events, ended = false }: { events: SiteEvent[]; ended?: boolean }) {
-  if (!events.length) return null;
+  const details = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (ended) return;
+    const openFromLink = () => {
+      if (window.location.hash === "#gyaradan" && details.current) details.current.open = true;
+    };
+    openFromLink();
+    window.addEventListener("hashchange", openFromLink);
+    return () => window.removeEventListener("hashchange", openFromLink);
+  }, [ended]);
   const next = events[0];
-  return (
-    <details className={styles.communityChats}>
+  if (ended && !next) return null;
+  const list = next ? (
+    <details ref={details} className={styles.communityChats}>
       <summary>
-        <strong>{ended ? "ギャラ談の開催記録" : "定例交流会「ギャラ談」"}（{events.length}件）</strong>
+        <strong>{ended ? "ギャラ談の開催記録" : "開催日程・各回の詳細"}（{events.length}件）</strong>
         {!ended && <span>次回 {formatEventDate(next)} {formatEventHours(next)}</span>}
       </summary>
       <div className="eventIndexBoard">
         {events.map((event) => <EventRow event={event} ended={ended} key={event.id} />)}
       </div>
     </details>
+  ) : <p className={styles.empty}>現在、個別の日程は掲載していません。</p>;
+  if (ended) return list;
+  return (
+    <section id="gyaradan" className={styles.communitySection} aria-labelledby="gyaradan-title">
+      <h4 id="gyaradan-title">定期交流会「ギャラ談」</h4>
+      <p>{communityHours}</p>
+      {list}
+    </section>
   );
 }
 
@@ -135,7 +156,13 @@ export default function OfficialListings({ notices: builtNotices, events: builtE
             <EventRow event={event} ended={false} key={event.id} />
           )) : !nextChats.length && <p className={styles.empty}>このサイトでご案内している開催予定はありません。</p>}
         </div>
-        <CommunityChats events={compact ? nextChats.slice(0, 2) : nextChats} />
+        {compact ? (
+          <Link className={styles.communityCard} href="/events/#gyaradan">
+            <strong>定期交流会「ギャラ談」</strong>
+            <span>{communityHours}</span>
+            <span className={styles.communityCardAction}>日程・詳細を見る <b aria-hidden="true">→</b></span>
+          </Link>
+        ) : <CommunityChats events={nextChats} />}
       </section>
       {!compact && (
         <section aria-labelledby="past-events">

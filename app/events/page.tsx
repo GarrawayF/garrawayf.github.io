@@ -24,6 +24,7 @@ export default function EventsPage() {
           <nav className={styles.eventJumps} aria-label="このページに掲載しているイベント">
             <a href="#upcoming-events">開催予定</a>
             <a href="#past-events">開催アーカイブ</a>
+            <a href="#gyaradan">ギャラ談の日程</a>
           </nav>
         </div>
         <aside>

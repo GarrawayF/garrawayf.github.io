@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { formatEventDate, formatEventHours, getEventState, sortEvents } from "./event-schedule";
+import { eventStartsAt, formatEventDate, formatEventHours, getEventState, sortEvents } from "./event-schedule";
 import { siteUpdatesSchema, type SiteEvent, type SiteNotice, type SiteUpdates } from "./site-updates-schema";
 import { useEventClock } from "./use-event-clock";
 import styles from "./official-updates.module.css";
@@ -15,15 +15,28 @@ type Props = {
   compact?: boolean;
 };
 
-function EventRow({ event, ended }: { event: SiteEvent; ended: boolean }) {
+const japanDate = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo", year: "numeric", month: "numeric", day: "numeric", weekday: "short",
+});
+
+function EventRow({ event, ended, prominent = false }: { event: SiteEvent; ended: boolean; prominent?: boolean }) {
   const cancelled = event.status === "cancelled";
   const time = formatEventHours(event);
+  const start = eventStartsAt(event);
+  const parts = prominent && start !== null ? japanDate.formatToParts(start) : null;
+  const part = (type: string) => parts?.find(item => item.type === type)?.value ?? "";
   return (
-    <article id={event.id} className={`eventIndexRow ${styles.eventRow} ${ended || cancelled ? "isArchive" : "isUpcoming"}`}>
+    <article id={event.id} className={`eventIndexRow ${styles.eventRow} ${prominent ? styles.prominentEvent : ""} ${ended || cancelled ? "isArchive" : "isUpcoming"}`}>
       {(cancelled || ended) && <strong className="eventEndedSticker">{cancelled ? "中止" : "終了"}</strong>}
       <div className={styles.eventDate}>
-        <time dateTime={event.start_time || event.date}>{formatEventDate(event)}</time>
-        {time && <span>{time}</span>}
+        {parts ? (
+          <time className={styles.bigDate} dateTime={event.start_time || event.date}>
+            <span className={styles.eventYear}>{part("year")}年</span>
+            <strong>{part("month")}/{part("day")}</strong>
+            <span className={styles.eventWeekday}>（{part("weekday")}）</span>
+          </time>
+        ) : <time dateTime={event.start_time || event.date}>{formatEventDate(event)}</time>}
+        {(time || prominent) && <span className={prominent ? styles.eventHours : undefined}>{time || "時間未定"}</span>}
       </div>
       <div className="eventIndexCopy">
         <h4>{event.title}</h4>
@@ -68,7 +81,7 @@ function CommunityChats({ events, ended = false }: { events: SiteEvent[]; ended?
         {!ended && <span>次回 {formatEventDate(next)} {formatEventHours(next)}</span>}
       </summary>
       <div className="eventIndexBoard">
-        {events.map((event) => <EventRow event={event} ended={ended} key={event.id} />)}
+        {events.map((event) => <EventRow event={event} ended={ended} prominent={!ended} key={event.id} />)}
       </div>
     </details>
   ) : <p className={styles.empty}>現在、個別の日程は掲載していません。</p>;
@@ -153,7 +166,7 @@ export default function OfficialListings({ notices: builtNotices, events: builtE
         <h3 className={styles.listTitle} id="upcoming-events">開催予定</h3>
         <div className="eventIndexBoard">
           {upcomingHighlights.length > 0 ? (compact ? upcomingHighlights.slice(0, 3) : upcomingHighlights).map((event) => (
-            <EventRow event={event} ended={false} key={event.id} />
+            <EventRow event={event} ended={false} prominent={!compact} key={event.id} />
           )) : !nextChats.length && <p className={styles.empty}>このサイトでご案内している開催予定はありません。</p>}
         </div>
         {compact ? (

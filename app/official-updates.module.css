@@ -194,3 +194,38 @@
 .communitySection > p { margin: 0; }
 .communityCardAction { margin-top: 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
 .communitySection .communityChats { margin-top: 6px; }
+
+.listings .prominentEvent {
+  grid-template-columns: minmax(172px, .38fr) minmax(0, 1fr) auto;
+}
+.prominentEvent .eventDate {
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.prominentEvent .eventDate .bigDate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  width: auto;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  line-height: 1;
+}
+.bigDate .eventYear {
+  flex-basis: 100%;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.bigDate strong {
+  font-size: clamp(40px, 4.2vw, 64px);
+  letter-spacing: -.06em;
+  font-weight: 950;
+}
+.bigDate .eventWeekday { font-size: clamp(19px, 2.25vw, 30px); }
+.eventDate .eventHours { font-size: clamp(19px, 2vw, 26px); font-weight: 900; line-height: 1.25; }
+@media (max-width: 680px) {
+  .listings .prominentEvent { grid-template-columns: minmax(0, 1fr) auto; }
+  .prominentEvent .eventDate { padding-bottom: 10px; }
+}

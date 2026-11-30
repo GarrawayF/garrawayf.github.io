@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { eventStartsAt, formatEventDate, formatEventHours, getEventState, sortEvents } from "./event-schedule";
 import { siteUpdatesSchema, type SiteEvent, type SiteNotice, type SiteUpdates } from "./site-updates-schema";
@@ -62,22 +62,13 @@ const isCommunityChat = (event: SiteEvent) => /^第\d+回\s*ギャラ談$/.test(
 const communityHours = "月曜〜金曜 14:00・17:00｜1日2回開催中";
 
 function CommunityChats({ events, ended = false }: { events: SiteEvent[]; ended?: boolean }) {
-  const details = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    if (ended) return;
-    const openFromLink = () => {
-      if (window.location.hash === "#gyaradan" && details.current) details.current.open = true;
-    };
-    openFromLink();
-    window.addEventListener("hashchange", openFromLink);
-    return () => window.removeEventListener("hashchange", openFromLink);
-  }, [ended]);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const next = events[0];
   if (ended && !next) return null;
   const list = next ? (
-    <details ref={details} className={styles.communityChats}>
+    <details className={styles.communityChats} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
       <summary>
-        <strong>{ended ? "ギャラ談の開催記録" : "開催日程・各回の詳細"}（{events.length}件）</strong>
+        <strong>{ended ? "ギャラ談の開催記録" : detailsOpen ? "詳細を閉じる" : "詳細を開く"}（{events.length}件）</strong>
         {!ended && <span>次回 {formatEventDate(next)} {formatEventHours(next)}</span>}
       </summary>
       <div className="eventIndexBoard">

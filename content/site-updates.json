@@ -555,7 +555,8 @@
       "id": "fb-1730117788092832",
       "date": "2026-11-10",
       "title": "応援カイギ",
-      "url": "https://www.facebook.com/events/1730117788092832/"
+      "url": "https://www.facebook.com/events/1730117788092832/",
+      "organizer": "NEO福岡"
     },
     {
       "id": "2026-11-04-kinto-ai-agents",
@@ -578,7 +579,8 @@
       "id": "fb-1570808281036776",
       "date": "2026-10-25",
       "title": "テクノロジー人材創生塾2026 ～未来を駆けるモビリティコース～",
-      "url": "https://www.facebook.com/events/1570808281036776/"
+      "url": "https://www.facebook.com/events/1570808281036776/",
+      "organizer": "福岡県・キッザニア福岡"
     },
     {
       "id": "fb-1665744671937367",
@@ -586,13 +588,15 @@
       "title": "応援カイギ",
       "url": "https://www.facebook.com/events/1665744671937367/",
       "start_time": "2026-10-20T19:00:00+09:00",
-      "end_time": "2026-10-20T21:00:00+09:00"
+      "end_time": "2026-10-20T21:00:00+09:00",
+      "organizer": "NEO福岡"
     },
     {
       "id": "fb-4535896983365276",
       "date": "2026-10-17",
       "title": "100人カイギFES in 九州",
-      "url": "https://www.facebook.com/events/4535896983365276/"
+      "url": "https://www.facebook.com/events/4535896983365276/",
+      "organizer": "一般社団法人 INTO THE FABRIC（100人カイギ）"
     },
     {
       "id": "2026-10-09-next-challenge-night",
@@ -609,7 +613,8 @@
       "id": "fb-1988826345114182",
       "date": "2026-10-09",
       "title": "GENKI COFFEE MEETUP",
-      "url": "https://www.facebook.com/events/1988826345114182/"
+      "url": "https://www.facebook.com/events/1988826345114182/",
+      "organizer": "Garraway F"
     },
     {
       "id": "fb-1460883515901117",
@@ -627,19 +632,22 @@
       "id": "fb-2096817794303507",
       "date": "2026-10-08",
       "title": "Build With, Not For: Community Design Across Cultures",
-      "url": "https://www.facebook.com/events/2096817794303507/"
+      "url": "https://www.facebook.com/events/2096817794303507/",
+      "organizer": "Colive Fukuoka"
     },
     {
       "id": "fb-1394320169434438",
       "date": "2026-10-08",
       "title": "GENKI COFFEE MEETUP",
-      "url": "https://www.facebook.com/events/1394320169434438/"
+      "url": "https://www.facebook.com/events/1394320169434438/",
+      "organizer": "Garraway F"
     },
     {
       "id": "fb-2313285416119200",
       "date": "2026-10-07",
       "title": "女性起業家のための2日間｜She Sails Beyond.",
-      "url": "https://www.facebook.com/events/2313285416119200/"
+      "url": "https://www.facebook.com/events/2313285416119200/",
+      "organizer": "株式会社遊行"
     },
     {
       "id": "fb-1397231232575059",
@@ -647,7 +655,8 @@
       "title": "AI時代になぜ人が必要なのか",
       "url": "https://www.facebook.com/events/1397231232575059/",
       "start_time": "2026-10-07T14:00:00+09:00",
-      "end_time": "2026-10-07T16:00:00+09:00"
+      "end_time": "2026-10-07T16:00:00+09:00",
+      "organizer": "Inferara"
     },
     {
       "id": "fb-1120905710630129",
@@ -659,19 +668,22 @@
       "id": "fb-1067402162922853",
       "date": "2026-10-07",
       "title": "GENKI COFFEE MEETUP",
-      "url": "https://www.facebook.com/events/1067402162922853/"
+      "url": "https://www.facebook.com/events/1067402162922853/",
+      "organizer": "Garraway F"
     },
     {
       "id": "fb-1538596068292088",
       "date": "2026-10-06",
       "title": "Co-creation! Fukuoka｜高校生が英語で伝える、福岡の伝統工芸の魅力",
-      "url": "https://www.facebook.com/events/1538596068292088/"
+      "url": "https://www.facebook.com/events/1538596068292088/",
+      "organizer": "WorldLIT・GSC Fukuoka・Colive Fukuoka"
     },
     {
       "id": "fb-1654825016077824",
       "date": "2026-10-06",
       "title": "女性起業家のための2日間｜She Sails Beyond.",
-      "url": "https://www.facebook.com/events/1654825016077824/"
+      "url": "https://www.facebook.com/events/1654825016077824/",
+      "organizer": "株式会社遊行"
     },
     {
       "id": "fb-2206015819943721",
@@ -679,13 +691,15 @@
       "title": "福岡県美しいまちづくり協議会｜会員交流会・景観大会部会",
       "url": "https://www.facebook.com/events/2206015819943721/",
       "start_time": "2026-09-30T14:00:00+09:00",
-      "end_time": "2026-09-30T17:00:00+09:00"
+      "end_time": "2026-09-30T17:00:00+09:00",
+      "organizer": "福岡県美しいまちづくり協議会"
     },
     {
       "id": "fb-916839711074198",
       "date": "2026-09-15",
       "title": "九州ソーシャルビジネスサポートネットワークフォーラム2026",
-      "url": "https://www.facebook.com/events/916839711074198/"
+      "url": "https://www.facebook.com/events/916839711074198/",
+      "organizer": "九州ソーシャルビジネスサポートネットワーク"
     },
     {
       "id": "fb-1707532113677012",
@@ -693,25 +707,29 @@
       "title": "AI実践活用会 ～AIで、本当にやるべき仕事に集中する組織へ～",
       "url": "https://www.facebook.com/events/1707532113677012/",
       "start_time": "2026-09-09T19:00:00+09:00",
-      "end_time": "2026-09-09T21:00:00+09:00"
+      "end_time": "2026-09-09T21:00:00+09:00",
+      "organizer": "NEO福岡"
     },
     {
       "id": "2026-09-05-social-entrepreneurship",
       "date": "2026-09-05",
       "title": "高校生∞チャレンジ 定期交流会②『社会起業家5名が大集合！』",
-      "category": "交流会 / SOCIAL ENTREPRENEURSHIP"
+      "category": "交流会 / SOCIAL ENTREPRENEURSHIP",
+      "organizer": "福岡県"
     },
     {
       "id": "2026-08-18-ouen",
       "date": "2026-08-18",
       "title": "応援カイギ",
-      "category": "COMMUNITY / CHALLENGE"
+      "category": "COMMUNITY / CHALLENGE",
+      "organizer": "NEO福岡"
     },
     {
       "id": "2026-08-08-internship",
       "date": "2026-08-08",
       "title": "（一社）九州インターンシップ推進協議会 事前研修会",
-      "category": "LEARNING / INTERNSHIP"
+      "category": "LEARNING / INTERNSHIP",
+      "organizer": "一般社団法人 九州インターンシップ推進協議会"
     }
   ]
 }

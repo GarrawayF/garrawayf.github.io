@@ -1,5 +1,5 @@
 {
-  "revision": 2026112702,
+  "revision": 2026113001,
   "notices": [],
   "events": [
     {
@@ -584,7 +584,9 @@
       "id": "fb-1665744671937367",
       "date": "2026-10-20",
       "title": "応援カイギ",
-      "url": "https://www.facebook.com/events/1665744671937367/"
+      "url": "https://www.facebook.com/events/1665744671937367/",
+      "start_time": "2026-10-20T19:00:00+09:00",
+      "end_time": "2026-10-20T21:00:00+09:00"
     },
     {
       "id": "fb-4535896983365276",
@@ -643,7 +645,9 @@
       "id": "fb-1397231232575059",
       "date": "2026-10-07",
       "title": "AI時代になぜ人が必要なのか",
-      "url": "https://www.facebook.com/events/1397231232575059/"
+      "url": "https://www.facebook.com/events/1397231232575059/",
+      "start_time": "2026-10-07T14:00:00+09:00",
+      "end_time": "2026-10-07T16:00:00+09:00"
     },
     {
       "id": "fb-1120905710630129",
@@ -673,7 +677,9 @@
       "id": "fb-2206015819943721",
       "date": "2026-09-30",
       "title": "福岡県美しいまちづくり協議会｜会員交流会・景観大会部会",
-      "url": "https://www.facebook.com/events/2206015819943721/"
+      "url": "https://www.facebook.com/events/2206015819943721/",
+      "start_time": "2026-09-30T14:00:00+09:00",
+      "end_time": "2026-09-30T17:00:00+09:00"
     },
     {
       "id": "fb-916839711074198",
@@ -685,7 +691,9 @@
       "id": "fb-1707532113677012",
       "date": "2026-09-09",
       "title": "AI実践活用会 ～AIで、本当にやるべき仕事に集中する組織へ～",
-      "url": "https://www.facebook.com/events/1707532113677012/"
+      "url": "https://www.facebook.com/events/1707532113677012/",
+      "start_time": "2026-09-09T19:00:00+09:00",
+      "end_time": "2026-09-09T21:00:00+09:00"
     },
     {
       "id": "2026-09-05-social-entrepreneurship",

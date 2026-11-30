@@ -22,7 +22,6 @@ DIAGNOSTIC_HEADERS = (
     "content-type", "content-length", "via", "x-cache", "x-cache-hits",
     "x-served-by", "x-github-request-id", "x-fastly-request-id",
 )
-RAMEN = "ramen-tech-2026/"
 INSTAGRAM = "instagram-feed/"
 
 
@@ -94,46 +93,15 @@ def load_instagram_expected(out, home):
 
 
 def load_expected(out):
-    """Fail immediately on a bad local artifact; keep the existing RAMEN checks."""
-    routes = ["", "events/", "contact/", "privacy/"]
-    routes += [RAMEN + path for path in (
-        "", "catalog.json", "sync-status.json", "access-planner.js", "kyushu/",
-        "kyushu/kyushu.js", "kyushu/image-manifest.json",
-    )]
+    """Fail immediately on an incomplete or unexpected local export."""
+    assert not (out / "ramen-tech-2026").exists(), "Retired event guide must not be exported"
+    routes = ["", "events/", "events/feed.json", "contact/", "privacy/"]
     expected = {
         route: (out / (route + "index.html" if not route or route.endswith("/") else route)).read_bytes()
         for route in routes
     }
-    def get(path):
-        return expected[RAMEN + path].decode("utf-8")
-
-    version = "20260911f1"
-    html = get("")
-    assert "access-planner.js?v=" + version in html
-    assert "live-data.js?v=" in html
-    current = json.loads(get("catalog.json"))
-    health = json.loads(get("sync-status.json"))
-    assert current["meta"]["catalogVersion"] == health["catalogVersion"]
-    assert len(current["events"]) > 100
-    access = get("access-planner.js")
-    assert "placeAfterPlanContent" in access
-    assert "行き｜このイベントに間に合う" in access and "帰り｜このイベント後に帰る" in access
-    autumn = get("kyushu/")
-    assert "20260912k4" in autumn and "福岡に来たら、" in autumn
-    assert autumn.count("実際のイベント写真ではありません。") == 1
-    assert autumn.count('class="card-source"') == 19
-    assert 'class="photo-tag"' not in autumn and 'class="cover-image-tag"' not in autumn
-    assert 'class="image-disclosure"' not in get("kyushu/kyushu.js")
-    manifest = json.loads(get("kyushu/image-manifest.json"))
-    assert manifest["version"] == "20260912k3" and len(manifest["assets"]) == 19
-    assert len({asset["sha256"] for asset in manifest["assets"]}) == 19
-    for asset in manifest["assets"]:
-        path = Path(asset["path"])
-        assert not path.is_absolute() and ".." not in path.parts, "Invalid image path"
-        route = RAMEN + "kyushu/" + asset["path"]
-        image = (out / route).read_bytes()
-        assert len(image) > 1000 and hashlib.sha256(image).hexdigest() == asset["sha256"]
-        expected[route] = image
+    catalogue = json.loads(expected["events/feed.json"])
+    assert isinstance(catalogue.get("events"), list) and catalogue["events"]
     expected.update(load_instagram_expected(out, expected[""]))
     return expected
 

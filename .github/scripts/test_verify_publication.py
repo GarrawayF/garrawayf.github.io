@@ -145,40 +145,22 @@ class ArtifactTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.out = Path(self.temp.name)
         files = {"index.html": "home", "events/index.html": "events", "contact/index.html": "contact", "privacy/index.html": "privacy"}
-        ramen = {
-            "index.html": "access-planner.js?v=20260911f1 live-data.js?v=current",
-            "catalog.json": json.dumps({"meta": {"catalogVersion": "same"}, "events": [1] * 101}),
-            "sync-status.json": json.dumps({"catalogVersion": "same"}),
-            "access-planner.js": "placeAfterPlanContent 行き｜このイベントに間に合う 帰り｜このイベント後に帰る",
-            "kyushu/index.html": '20260912k4 福岡に来たら、 実際のイベント写真ではありません。' + 'class="card-source"' * 19,
-            "kyushu/kyushu.js": "valid",
-        }
-        assets = []
-        for i in range(19):
-            path = f"images/{i}.jpg"
-            body = str(i) * 1001
-            ramen["kyushu/" + path] = body
-            assets.append({"path": path, "sha256": hashlib.sha256(body.encode()).hexdigest()})
-        ramen["kyushu/image-manifest.json"] = json.dumps({"version": "20260912k3", "assets": assets})
-        files.update({verifier.RAMEN + route: body for route, body in ramen.items()})
+        files["events/feed.json"] = json.dumps({"events": [{"id": "fixture"}]})
+        folder = self.out / "instagram-feed"
+        folder.mkdir()
+        (folder / "status.json").write_text(json.dumps({"state": "unavailable", "schema_version": 1}))
         for route, body in files.items():
             path = self.out / route
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(body)
 
-    def test_all_original_pages_and_ramen_assets_are_verified(self):
+    def test_event_feed_is_verified(self):
         expected = verifier.load_expected(self.out)
-        self.assertEqual(len(expected), 30)
-        self.assertIn("ramen-tech-2026/catalog.json", expected)
-        self.assertIn("ramen-tech-2026/kyushu/images/18.jpg", expected)
+        self.assertIn("events/feed.json", expected)
+        self.assertIn("events/", expected)
 
-    def test_invalid_local_artifact_fails_before_network(self):
-        (self.out / "ramen-tech-2026/kyushu/images/0.jpg").write_bytes(b"tampered")
-        with self.assertRaises(AssertionError):
-            verifier.load_expected(self.out)
-
-    def test_existing_ramen_semantic_check_is_preserved(self):
-        (self.out / "ramen-tech-2026/kyushu/kyushu.js").write_text('class="image-disclosure"')
+    def test_retired_guide_blocks_publication(self):
+        (self.out / "ramen-tech-2026").mkdir()
         with self.assertRaises(AssertionError):
             verifier.load_expected(self.out)
 
@@ -189,7 +171,7 @@ class ArtifactTests(unittest.TestCase):
 
     def test_instagram_assets_and_cards_match_the_same_export(self):
         folder = self.out / "instagram-feed"
-        folder.mkdir()
+        folder.mkdir(exist_ok=True)
         image = b"verified fixture image"
         image_name = "1234-0123456789abcdef.jpg"
         (folder / image_name).write_bytes(image)
@@ -206,7 +188,7 @@ class ArtifactTests(unittest.TestCase):
                 '<img src="' + post["image"] + '"><time datetime="' + post["timestamp"] + '">date</time>'
                 '<span data-instagram-caption>Fish &amp; chips &lt;3</span></a></li>')
         (self.out / "index.html").write_text(home)
-        self.assertEqual(len(verifier.load_expected(self.out)), 33)
+        self.assertEqual(len(verifier.load_expected(self.out)), 8)
         (self.out / "index.html").write_text(home.replace("chips", "wrong"))
         with self.assertRaises(AssertionError):
             verifier.load_expected(self.out)

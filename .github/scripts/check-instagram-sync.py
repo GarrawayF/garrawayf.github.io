@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -24,6 +25,9 @@ ENDPOINTS = {
     "pages_runs": f"{GITHUB}/{PAGES_REPO}/actions/workflows/deploy-pages.yml/runs?per_page=5",
     "pages_status": f"{PAGES_FEED}/status.json",
     "pages_feed": f"{PAGES_FEED}/feed.json",
+    "official_home": "https://garrawayf.com/",
+    "official_status": "https://garrawayf.com/instagram-feed/status.json",
+    "official_feed": "https://garrawayf.com/instagram-feed/feed.json",
 }
 MAX_BODY = 1024 * 1024
 SCHEDULE_LIMIT = timedelta(hours=12)
@@ -74,7 +78,7 @@ class Check:
 
 def read_response(url):
     request = Request(url, headers={
-        "Accept": "application/json",
+        "Accept": "text/html" if url == ENDPOINTS["official_home"] else "application/json",
         "Cache-Control": "no-cache",
         "User-Agent": "garrawayf-instagram-watchdog/1",
     })
@@ -268,13 +272,79 @@ def check_publication(status_response, feed_response, pages_runs, source, now):
     return Check("publication", "OK", f"producer checksum matches Pages; latest post: {show_time(source_latest)}")
 
 
+class OfficialPostCards(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.posts = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "li" and "data-instagram-post" in attrs:
+            self.posts.append(attrs["data-instagram-post"])
+
+
+def check_official_domain(home, status, feed, pages_status, now):
+    stage = "official_domain"
+    website = status.document()
+    pages = pages_status.document()
+    if website is None:
+        return Check(stage, "FAIL", f"official status probe: {status.problem()}")
+    if home.code != 200 or home.body is None:
+        return Check(stage, "FAIL", f"official homepage probe: {home.problem()}")
+    if website.get("schema_version") != 1 or website.get("state") not in PAGES_STATES:
+        return Check(stage, "FAIL", "invalid official status metadata")
+    cards = OfficialPostCards()
+    cards.feed(home.body.decode("utf-8-sig", errors="replace"))
+    cards.close()
+    made = parse_time(website.get("published_at"))
+    if made is None or made > now + CLOCK_TOLERANCE:
+        return Check(stage, "FAIL", "invalid official publication timestamp")
+    shown = website["state"] in {"fresh", "stale"}
+    if shown:
+        payload = feed.document()
+        digest = website.get("feed_sha256")
+        if payload is None or not matches(SHA256_VALUE, digest) or sha256(feed.body).hexdigest() != digest:
+            return Check(stage, "FAIL", "official feed and its published checksum disagree")
+        posts = payload.get("posts")
+        if not isinstance(posts, list) or not 1 <= len(posts) <= 4 or any(
+            not isinstance(post, dict) or not matches(re.compile(r"[0-9]{4,25}"), post.get("id")) for post in posts
+        ):
+            return Check(stage, "FAIL", "invalid official feed post list")
+        if cards.posts != [post["id"] for post in posts] or len(set(cards.posts)) != len(posts):
+            return Check(stage, "FAIL", "official homepage cards do not match the official feed")
+        checked = parse_time(website.get("last_fetch_succeeded_at"))
+        if checked is None or checked > now + CLOCK_TOLERANCE or now - checked >= timedelta(hours=72):
+            return Check(stage, "FAIL", "expired or invalid feed is still listed on the official homepage")
+    elif cards.posts or feed.code != 404:
+        return Check(stage, "FAIL", "official homepage or data still expose a disabled feed")
+    if pages is None:
+        return Check(stage, "PENDING", "official homepage and feed agree; cannot compare the Pages publication")
+    if pages.get("state") == "suppressed" and website.get("state") != "suppressed":
+        return Check(stage, "FAIL", "official domain does not match the Pages publication pause")
+    pages_at = parse_time(pages.get("published_at"))
+    if pages_at and pages_at <= now - PUBLICATION_GRACE and (
+        website.get("source_feed_sha256") != pages.get("source_feed_sha256")
+        or website.get("state") != pages.get("state")
+    ):
+        return Check(stage, "FAIL", "official domain is behind the verified Pages snapshot")
+    if website.get("source_feed_sha256") != pages.get("source_feed_sha256") or website.get("state") != pages.get("state"):
+        return Check(stage, "PENDING", "waiting for the official domain to match the Pages snapshot")
+    return Check(stage, "OK", "official homepage, feed and Pages snapshot agree")
+
+
 def inspect(responses, now):
     schedule, latest = check_schedule(responses["producer_runs"], now)
     acquisition, source = check_acquisition(responses["producer_status"], latest, now)
     publication = check_publication(
         responses["pages_status"], responses["pages_feed"], responses["pages_runs"], source, now,
     )
-    return schedule, acquisition, publication
+    checks = (schedule, acquisition, publication)
+    if all(key in responses for key in ("official_home", "official_status", "official_feed")):
+        checks += (check_official_domain(
+            responses["official_home"], responses["official_status"], responses["official_feed"],
+            responses["pages_status"], now,
+        ),)
+    return checks
 
 
 def main():

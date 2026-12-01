@@ -61,15 +61,18 @@ const isCommunityChat = (event: SiteEvent) => /^第\d+回\s*ギャラ談$/.test(
 
 const communityHours = "月曜〜金曜 14:00・17:00｜1日2回開催中";
 
-function CommunityChats({ events, ended = false }: { events: SiteEvent[]; ended?: boolean }) {
+function CommunityChats({ events, ended = false, now }: { events: SiteEvent[]; ended?: boolean; now: number }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const next = events[0];
-  if (ended && !next) return null;
-  const list = next ? (
+  const next = ended ? undefined : events.find((event) => {
+    const start = eventStartsAt(event);
+    return start !== null && start > now;
+  });
+  if (ended && !events.length) return null;
+  const list = events.length ? (
     <details className={styles.communityChats} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
       <summary>
         <strong>{ended ? "ギャラ談の開催記録" : detailsOpen ? "詳細を閉じる" : "詳細を開く"}（{events.length}件）</strong>
-        {!ended && <span>次回 {formatEventDate(next)} {formatEventHours(next)}</span>}
+        {next && <span>次回 {formatEventDate(next)} {formatEventHours(next)}</span>}
       </summary>
       <div className="eventIndexBoard">
         {events.map((event) => <EventRow event={event} ended={ended} prominent={!ended} key={event.id} />)}
@@ -166,7 +169,7 @@ export default function OfficialListings({ notices: builtNotices, events: builtE
             <span>{communityHours}</span>
             <span className={styles.communityCardAction}>日程・詳細を見る <b aria-hidden="true">→</b></span>
           </Link>
-        ) : <CommunityChats events={nextChats} />}
+        ) : <CommunityChats events={nextChats} now={now} />}
       </section>
       {!compact && (
         <section aria-labelledby="past-events">
@@ -174,7 +177,7 @@ export default function OfficialListings({ notices: builtNotices, events: builtE
           <div className="eventIndexBoard">
             {archiveHighlights.length ? archiveHighlights.map((event) => <EventRow event={event} ended key={event.id} />) : !pastChats.length && <p className={styles.empty}>掲載中のアーカイブはありません。</p>}
           </div>
-          <CommunityChats events={pastChats} ended />
+          <CommunityChats events={pastChats} ended now={now} />
         </section>
       )}
     </div>

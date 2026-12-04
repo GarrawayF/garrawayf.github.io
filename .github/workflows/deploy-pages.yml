@@ -44,6 +44,8 @@ jobs:
         run: python3 site/.github/scripts/prepare_instagram.py site published "$(git -C published rev-parse HEAD)"
       - name: Test publication verifier
         run: python3 -m unittest discover -s site/.github/scripts -p 'test_*.py' -v
+      - name: Merge the event app’s public catalogue into the Pages feed
+        run: python3 site/.github/scripts/prepare_event_publication.py site/content/site-updates.json
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:

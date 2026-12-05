@@ -89,10 +89,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PAGES_REPOSITORY: ${{ github.repository }}
         run: |
-          publishing_type=$(gh api "repos/$PAGES_REPOSITORY/pages" --jq '.build_type')
-          echo "GitHub Pages publishing source: $publishing_type"
-          if [ "$publishing_type" != "workflow" ]; then
-            echo "::warning::Set Settings > Pages > Source to GitHub Actions to prevent the branch publisher from replacing the built website."
+          publishing_type=
+          for delay in 0 2 5; do
+            if (( delay > 0 )); then sleep "$delay"; fi
+            if result=$(timeout 12s gh api "repos/$PAGES_REPOSITORY/pages" --jq '.build_type' 2>&1); then
+              publishing_type="$result"
+              break
+            else
+              status=$?
+            fi
+            if [[ "$status" != 124 && ! "$result" =~ \(HTTP\ (500|502|503|504)\) ]]; then
+              echo "::error::The Pages source check failed for a non-transient reason."
+              exit 1
+            fi
+          done
+          if [[ -z "$publishing_type" ]]; then
+            echo "::warning::GitHub Pages source inspection temporarily unavailable. Configure Pages already succeeded; continuing with the verified artifact and required live publication check."
+          elif [[ "$publishing_type" != "workflow" ]]; then
+            echo "::error::Unexpected Pages publishing source. Confirm Settings > Pages > Source before publishing."
+            exit 1
+          else
+            echo "GitHub Pages publishing source: workflow"
           fi
       - name: Upload website
         id: pages_upload

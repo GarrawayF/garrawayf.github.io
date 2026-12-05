@@ -1833,6 +1833,11 @@ async function render(){
  }catch(error){if(generation===renderGeneration){activity.finish('error','読み込めませんでした。現在の入力は残しています。再読み込みで確認してください。');throw error;}}finally{activity.cancel();if(generation===renderGeneration){loading=false;lockForSave();}listReadStatus(generation,'');}
 }
 let focusedWork=null;const caseFilters={q:"",date:"",status:"",owner:""};
+
+function glancePanel(state,actor,next,note='',action=''){
+ const item=(label,value)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
+ return '<section class="gf-glance" aria-label="いまの状態と次の行動"><dl>'+item('いまの状態',state)+item('次に動く人',actor)+item('次にやること',next)+'</dl>'+(note?'<p>'+esc(note)+'</p>':'')+action+'</section>';
+}
 const ownOpen=e=>e.tasks.filter(t=>t.mine&&(t.state!=='done'||t.needsReview));
 const availableWork=e=>ownOpen(e).filter(t=>!t.blockedBy.length);
 function casePicker(e,cases){const row=cases.find(c=>c.id===e.id)||{};return'<div class="case-context"><label for="case-select">'+(applicant?'確認する申請':'いま対応する案件')+'</label><select id="case-select">'+cases.map(c=>'<option value="'+esc(c.id)+'" '+(c.id===e.id?'selected':'')+'>'+esc(c.title)+'</option>').join('')+'</select><p class="meta">'+esc((row.dateBasis==='confirmed'?'確定日：':'希望日：')+(row.eventDate||'未定'))+' ／ '+esc(e.common.attendance)+'人'+(e.isExercise?' ／ 架空の操作練習':'')+'</p></div>'+caseSearch(cases);}
@@ -1842,7 +1847,18 @@ function applicantStatus(e){
  const publicLabels=['事前申し込み','詳細すり合わせ','承認','開催準備','当日','結果報告'];
  const stage=Number.isInteger(e.journey?.stage)?e.journey.stage:1;
  const title=e.changePending?'変更した内容を確認中':e.booking==='confirmed'?(stage>=4?publicLabels[stage]:'開催が決まりました'):publicLabels[stage]||'申請の状況を確認中';
- return '<section class="panel applicant-progress" data-stage="'+stage+'"><p class="eyebrow">申請の状況</p><p class="public-status">'+esc(e.changePending?'変更した内容を確認中':e.applicantProgress?.status||title)+'</p><p>'+(e.booking==='confirmed'?'合意した内容と日程を確認して、準備を進めてください。':'ご案内が届くまでは、予約・開催は確定していません。')+'</p>'+(e.changePending?'<p class="change-review">変更案はまだ合意前です。以前の合意内容を下で確認できます。</p>':'')+'<details><summary>申請から終了までの流れ</summary><ol class="public-steps">'+publicLabels.map((label,i)=>'<li'+(i===stage?' aria-current="step"':'')+'><span class="public-step-number">'+String(i+1).padStart(2,'0')+'</span>'+label+'</li>').join('')+'</ol></details></section>';
+
+ const progress=e.applicantProgress??e.journey??{};
+ const done=e.outcome==='cancelled'||e.outcome==='declined'||e.journey?.complete===true;
+ const mine=!done&&progress.waitingOn==='あなた';
+ const badge=e.outcome==='cancelled'?'取り消し済み':e.outcome==='declined'?'開催見送り':e.journey?.complete===true?'対応完了':e.changePending?'変更内容を確認中':e.booking==='confirmed'?'予約が確定しました':progress.status||title;
+ const task=mine?availableWork(e)[0]:null;
+ const actor=done?'なし':mine?'あなた':progress.waitingOn?'Garraway Fの運営':'確認中';
+ const action=done?'追加の操作は不要です。':mine?progress.nextAction||'下の「あなたが次にすること」を確認':progress.nextAction||'運営の案内をお待ちください。';
+ const bookingNote=done?'':e.changePending?(e.booking==='confirmed'?'変更は未確定です。以前の確定内容を下から確認できます。':'変更も予約も、まだ確定していません。'):e.booking==='confirmed'?'確定した日程と条件を下から確認できます。':'予約はまだ確定していません。';
+ const note=[task?.due?'期限：'+task.due:'',bookingNote].filter(Boolean).join('　');
+ const glance=glancePanel(badge,actor,action,note);
+ return glance+'<section class="panel applicant-progress" data-stage="'+stage+'"><details><summary>申請から終了までの流れ</summary><ol class="public-steps">'+publicLabels.map((label,i)=>'<li'+(i===stage?' aria-current="step"':'')+'><span class="public-step-number">'+String(i+1).padStart(2,'0')+'</span>'+label+'</li>').join('')+'</ol></details></section>';
 }
 function ownerName(t,e){if(!applicant&&window.GarrawayDashboard)return window.GarrawayDashboard.taskActor(t,e,config.members);if(t.mine)return 'あなた';if(applicant)return '運営からの確認待ち';if(t.ownerLabel==='申請者')return '申請者';const id=e.taskAssignments?.[t.id],member=config.members?.find(m=>m.id===id);if(t.id==='approval'||member?.role==='reviewer')return '女将・トヨタ';if(!id&&!e.caseHandler)return '担当未設定';return 'コンシェルジュ';}
 function nextWork(e){const available=availableWork(e);return e.tasks.find(t=>t.id===focusedWork&&(t.mine||e.canManage)&&(t.state!=='done'||t.needsReview))||available[0]||null;}
@@ -1886,7 +1902,7 @@ function bindDecisionRecord(e){
 function renderRolePage(e,row,cases){
  const imported=Boolean(e.source&&!e.isExercise),exercise=e.isExercise?'<p class="meta exercise-note">架空案件の練習です。実際の予約・承認にはなりません。</p>':'';
  const history='<details class="panel"><summary>'+(applicant?'申請の変更履歴':'変更履歴')+'</summary><ol>'+e.history.map(h=>'<li>'+esc(actionName(h.action))+' <span class="meta">'+esc(h.at)+'</span></li>').join('')+'</ol></details>';
- if(applicant)return casePicker(e,cases)+applicantFocus(e)+applicantStatus(e)+agreedConditions(e)+applicationDetails(e)+calendarSection(e)+selfService(e)+consentFlow(e)+'<details class="panel"><summary>あなたの提出物と確認状況</summary>'+e.tasks.map(t=>task(t,e,true)).join('')+'</details>'+history+(config.capabilities?.submit!==false?'<button id="new">別のイベントを申請する</button>':'');
+ if(applicant)return casePicker(e,cases)+applicantStatus(e)+applicantFocus(e)+agreedConditions(e)+applicationDetails(e)+calendarSection(e)+selfService(e)+consentFlow(e)+'<details class="panel"><summary>あなたの提出物と確認状況</summary>'+e.tasks.map(t=>task(t,e,true)).join('')+'</details>'+history+(config.capabilities?.submit!==false?'<button id="new">別のイベントを申請する</button>':'');
  if(window.GarrawayDashboard){
   const pane=(id,label,content)=>'<section class="sheet-pane" id="sheet-'+id+'" data-sheet-pane="'+id+'" hidden><div class="sheet-pane-heading"><h3>'+label+'</h3><button type="button" data-close-sheet-pane>閉じる</button></div>'+content+'</section>';
   const contacts='<dl><dt>主催者</dt><dd>'+esc(e.common.responsibleName)+'</dd><dt>メール</dt><dd>'+esc(e.common.email||'未記録')+'</dd><dt>電話</dt><dd>'+esc(e.common.phone||'未記録')+'</dd></dl><p class="meta">連絡先の確認用です。メールの自動送信は未接続です。</p>';

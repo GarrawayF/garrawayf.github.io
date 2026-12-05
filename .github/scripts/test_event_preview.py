@@ -42,9 +42,12 @@ class PublicEventPreviewTests(unittest.TestCase):
         self.assertIn("new URL('../events/feed.json', location.href)", script)
         self.assertIn("credentials:'omit'", script)
         for tag, attrs in self.page.tags:
-            self.assertNotIn(tag, ('form', 'input', 'textarea', 'iframe'))
+            self.assertNotIn(tag, ('form', 'textarea', 'iframe'))
+            if tag == 'input':
+                self.assertEqual((attrs.get('type'), attrs.get('id')), ('search', 'history-search'))
+                self.assertNotIn('name', attrs)
             if tag == 'script':
-                self.assertEqual(attrs.get('src'), './event-history.js')
+                self.assertEqual(attrs.get('src').split('?')[0], './event-history.js')
         csp = next(a['content'] for t, a in self.page.tags if a.get('http-equiv') == 'Content-Security-Policy')
         self.assertIn("connect-src 'self'", csp)
         self.assertIn("form-action 'none'", csp)

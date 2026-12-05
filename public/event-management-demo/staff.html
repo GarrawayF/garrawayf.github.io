@@ -1,13 +1,49 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#18132e">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>過去のイベント｜Garraway F</title>
-<link rel="stylesheet" href="./event-history.css">
-<script src="./event-history.js" defer></script></head>
-<body><main>
-<header><p class="brand">GARRAWAY F</p><h1>過去のイベント</h1><p>Garraway Fが公開した開催情報です。申請や運営の記録は、管理画面で確認できます。</p></header>
-<nav aria-label="関連ページ"><a href="../events/#past-events">開催アーカイブの詳細</a><a href="./concierge.html">コンシェルジュ管理</a><a href="./">申請の入口</a></nav>
-<section aria-labelledby="history-heading"><h2 id="history-heading">開催日が過ぎたイベント</h2>
-<p id="history-status" role="status">開催情報を読み込んでいます。</p>
-<ol id="history-list"></ol><noscript><p>開催情報は「開催アーカイブの詳細」からご覧ください。</p></noscript></section>
-</main></body></html>
+<link rel="stylesheet" href="./event-history.css?v=archive-ux1">
+<script src="./event-history.js?v=archive-ux1" defer></script>
+</head>
+<body>
+<a class="skip" href="#archive">イベント一覧へ移動</a>
+<header class="hero">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Garraway F ホーム">GARRAWAY <b>F</b></a>
+    <p class="eyebrow">EVENT ARCHIVE</p>
+    <h1>過去のイベント</h1>
+    <p class="intro">Garraway Fで開催されたイベントを、日付やキーワードから探せます。</p>
+  </div>
+</header>
+<main class="wrap" id="archive" tabindex="-1">
+  <section aria-labelledby="history-heading">
+    <div id="history-controls" class="controls" hidden>
+      <div class="search-field">
+        <label for="history-search">キーワード</label>
+        <div class="search-input">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input type="search" id="history-search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="イベント名・主催者・会場">
+        </div>
+      </div>
+      <div class="month-field">
+        <label for="history-month">開催月</label>
+        <select id="history-month"><option value="">すべての月</option></select>
+      </div>
+    </div>
+    <div class="list-head"><h2 id="history-heading">開催履歴</h2><span id="history-order" hidden>新しい順</span></div>
+    <div class="result-bar">
+      <p id="history-status" class="status" role="status" aria-atomic="true">開催情報を読み込んでいます…</p>
+      <button type="button" id="history-clear" class="button clear" hidden>絞り込みを解除</button>
+    </div>
+    <div id="history-list"></div>
+    <button type="button" id="history-retry" class="button" hidden>再読み込み</button>
+    <button type="button" id="history-more" class="button more" hidden>もっと見る</button>
+    <noscript><p>JavaScriptが無効です。<a href="../events/#past-events">公式のイベント一覧</a>からご覧ください。</p></noscript>
+  </section>
+  <footer><nav aria-label="関連ページ"><a href="../events/#past-events">公式のイベント一覧</a><a href="./">イベント申請</a><a href="./concierge.html">コンシェルジュ管理</a></nav></footer>
+</main>
+</body></html>

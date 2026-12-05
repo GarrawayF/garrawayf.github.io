@@ -73,7 +73,7 @@
     const weekday=weekdays[new Date(e.date+'T00:00:00Z').getUTCDay()];
     date.setAttribute('aria-label',monthLabel(e.date)+Number(e.date.slice(8))+'日 '+weekday+'曜日');
     add('span','date-num',Number(e.date.slice(5,7))+'/'+Number(e.date.slice(8)),date).setAttribute('aria-hidden','true');
-    add('span','weekday',weekday+'曜',date).setAttribute('aria-hidden','true');
+    add('span','weekday','（'+weekday+'）',date).setAttribute('aria-hidden','true');
     const heading=add('h4','card-title','',body);
     if(e.link){
       const a=add('a','','',heading);

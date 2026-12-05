@@ -1,0 +1,15 @@
+:root{font-family:system-ui,sans-serif;color:#253829;background:#f3f8f3}
+body{margin:0;line-height:1.55}
+main{max-width:54rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+header{padding:clamp(1.25rem,4vw,3rem);background:#184d33;color:white;border-radius:1rem}
+.brand{letter-spacing:.13em;font-size:.88rem;font-weight:800}
+h1{font-size:clamp(2rem,6vw,3.5rem);margin:.16em 0}
+header p:last-child{margin:.7em 0 0}
+nav{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0 1.8rem}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 .8rem;border:1px solid #64967a;border-radius:.65rem;color:#144b32;background:white}
+:focus-visible{outline:3px solid #076f9c;outline-offset:3px}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:.5rem}
+li{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.2rem 1rem;padding:.7rem .8rem;border:1px solid #c4d7ca;border-radius:.7rem;background:white;overflow-wrap:anywhere}
+li time{font-variant-numeric:tabular-nums;font-weight:800;color:#165c39}
+li span{grid-column:2;font-size:.92rem}
+@media(max-width:480px){li{grid-template-columns:1fr}li span{grid-column:1}}

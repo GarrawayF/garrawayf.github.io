@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CONTACT_EMAILS } from "../../../site-links";
+import { SubpageFooter, SubpageHeader } from "../../../subpage-chrome";
+import styles from "./guide.module.css";
+
+export const metadata: Metadata = {
+  title: "イベント主催者ガイド｜正式申込から開催後の報告まで｜Garraway F",
+  description: "Garraway Fでイベントを開く主催者向けに、事前審査フォーム、開催確定の連絡、当日の運営、終了報告の手順をご案内します。",
+};
+
+export default function EventHostGuidePage() {
+  return (
+    <div id="top" className="subpage">
+      <SubpageHeader />
+      <main className={styles.guide}>
+        <nav className={styles.back} aria-label="イベント申込">
+          <Link href="/events/apply/">← イベント開催の申込入口</Link>
+        </nav>
+        <header className={styles.intro}>
+          <h1>イベント主催者ガイド</h1>
+          <p>最初に事前審査フォームを送信し、その後は運営担当者とメールで日程・利用条件を確認します。開催が決まるのは、主催者に<strong>正式な確定案内</strong>が届いたときです。</p>
+          <Link className={styles.action} href="/events/apply/">正式な事前審査の申込入口へ <span aria-hidden="true">→</span></Link>
+        </header>
+
+        <ol className={styles.steps} aria-label="正式申込から終了報告までの手順">
+          <li>
+            <h2>事前審査フォームを送る</h2>
+            <p>責任者の氏名・所属・当日連絡できる携帯番号・メールアドレス、イベント名（仮称可）、第1・第2希望日時、人数の上限、参加対象を用意してください。</p>
+            <p>概要は200文字以内です。Garraway Fで開きたい理由、一緒に取り組みたいこと、参加する人にどんな変化が生まれるかを記入し、確認事項を読んで署名と日付を入力します。</p>
+          </li>
+          <li>
+            <h2>詳細を詰め、利用条件に同意する</h2>
+            <p>運営がメールで案内するヒアリングシートと同意書をお使いください。イベント概要資料・必要な機材を共有し、準備開始、本編の開始・終了、原状復帰を終えて全員が退館する時刻を確認します。書類は案内された方法で運営に返してください。</p>
+          </li>
+          <li>
+            <h2>確定案内で日程を確認する</h2>
+            <p>責任者の最終判断後に、運営から開催可否を連絡します。書類を提出した段階では日程は未確定です。確定案内が届いたら、採用された候補日と利用時間を確認してください。変更や不明点は同じメールに返信すると、経緯を引き継げます。</p>
+          </li>
+          <li>
+            <h2>告知と当日の運営を準備する</h2>
+            <p>公式HPで告知する場合は、公開してよいイベント名・主催名・紹介文・本編の開始と終了時刻を運営に伝えます。必要に応じて公開用画像、参加条件・料金、参加者向けの申込先も共有してください。掲載操作は運営が担当します。</p>
+            <p>当日は主催者が受付とチェックインを案内し、運営から届いたアンケートのQRコードを参加者にご案内ください。片付けと原状復帰を行い、利用枠の終了までに全員で退館します。</p>
+          </li>
+          <li>
+            <h2>終了報告と実施資料を提出する</h2>
+            <p>開催後は、運営から案内された方法で終了報告書と実施内容が分かる資料をお送りください。資料や写真に公開できない部分がある場合は、提出時に利用条件をお知らせください。</p>
+          </li>
+        </ol>
+
+        <aside className={styles.help} aria-labelledby="host-contact">
+          <h2 id="host-contact">フォームを使いにくいとき・申込後の変更</h2>
+          <p>すでに運営から案内が届いている方は、そのメールに返信してください。初めて相談する方やフォームが開けない方は、イベント名と相談内容を添えて問い合わせ窓口へお送りください。</p>
+          <a className={styles.mail} href={`mailto:${CONTACT_EMAILS[0]}`}>{CONTACT_EMAILS[0]}</a>
+        </aside>
+        <p className={styles.training}>操作練習用アプリの受付番号・確認コードは、正式な事前審査フォームでは使用しません。</p>
+      </main>
+      <SubpageFooter />
+    </div>
+  );
+}

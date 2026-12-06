@@ -1994,6 +1994,13 @@ if(sharedStaff||applicant&&window.GarrawayApplicantOtp)window.GarrawaySessionVie
 };
 ;
 (()=>{'use strict';
+ if (location.hostname === 'garrawayf.com' || location.hostname === 'www.garrawayf.com') {
+   const destination = new URL('https://garrawayf.github.io/event-management-demo/resume.html');
+   const ids = new URL(location.href).searchParams.getAll('event');
+   if (ids.length === 1 && /^[A-Za-z0-9-]{1,80}$/.test(ids[0])) destination.searchParams.set('event', ids[0]);
+   location.replace(destination.href);
+   return;
+ }
  const feedback=window.GarrawayAsyncFeedback;
  const gate=document.querySelector('#applicant-login'),body=document.querySelector('#applicant-app-body');
  const requestForm=document.querySelector('#applicant-request-form'),codeForm=document.querySelector('#applicant-code-form');

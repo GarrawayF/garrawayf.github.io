@@ -52,8 +52,8 @@ export default function EventsPage() {
       <section className="subpageClosing">
         <span>HOST OR CO-CREATE</span>
         <h2><Phrase parts={["次は、", "あなたの", "問いを。"]} /></h2>
-        <p>共創・イベント開催・取材のご相談はこちらから。</p>
-        <Link href="/contact">相談窓口へ進む <b>→</b></Link>
+        <p>Garraway Fでイベントを主催したい方へ。</p>
+        <Link href="/events/apply/">開催の申込みへ <b aria-hidden="true">→</b></Link>
       </section>
       <SubpageFooter />
     </main>

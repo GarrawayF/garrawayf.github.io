@@ -23,6 +23,11 @@
 // End async feedback.
 // GitHub-hosted applicant UI. Public demo workflow; no embedded session or records.
 (()=>{'use strict';
+ if (location.hostname === 'garrawayf.com' || location.hostname === 'www.garrawayf.com') {
+   location.replace('https://garrawayf.github.io/event-management-demo/');
+   return;
+ }
+
  const $=selector=>document.querySelector(selector);
  // Public field labels only. No account, spreadsheet, integration, or session bootstrap.
  const schema={"fields":{"responsibleName":"責任者のお名前","organization":"会社・団体名 / 所属","phone":"当日連絡できる携帯電話","email":"メールアドレス","eventTitle":"イベント名（仮称でも可）","firstDate":"第1希望の日付","firstStart":"第1希望の開始時刻","firstEnd":"第1希望の終了時刻","secondDate":"第2希望の日付","secondStart":"第2希望の開始時刻","secondEnd":"第2希望の終了時刻","attendance":"想定参加人数","audience":"参加者の属性","summary":"イベント概要","purpose":"Garraway Fで開催したい理由","understanding":"Garraway Fをどのような場と理解していますか","impact":"誰に、どんな良い変化や循環を生みたいですか"},"resumeUrl":"./resume.html"};

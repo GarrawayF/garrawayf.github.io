@@ -1,0 +1,53 @@
+.guide {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 8rem clamp(1.15rem, 5vw, 4rem) 5rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+.back a, .mail { text-decoration: underline; text-underline-offset: .2em; }
+.back { font-size: .95rem; }
+.intro { padding: 2rem 0 2.3rem; }
+.intro h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 5.3vw, 4rem);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+.intro p { margin: 1.1rem 0 1.4rem; font-size: 1.1rem; }
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 3rem;
+  padding: .5rem 1.15rem;
+  color: #fff;
+  background: var(--ink);
+  font-weight: 700;
+}
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: host-step; }
+.steps li {
+  position: relative;
+  counter-increment: host-step;
+  padding: 1.35rem 0 1.45rem 3rem;
+  border-top: 1px solid #a9a9a9;
+}
+.steps li::before {
+  content: counter(host-step);
+  position: absolute;
+  left: 0;
+  top: 1.35rem;
+  font: 800 1.5rem/1.25 Arial, sans-serif;
+  color: #a91259;
+}
+.steps h2, .help h2 { margin: 0; font-size: clamp(1.2rem, 2.3vw, 1.45rem); line-height: 1.5; }
+.steps p, .help p { margin: .45rem 0 0; }
+.help { padding: 1.2rem 1.35rem; background: #fff2f7; border-left: .25rem solid #a91259; }
+.mail { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+.training { margin: 1rem 0 0; font-size: .93rem; }
+.guide a:focus-visible { outline: 3px solid #2459a2; outline-offset: 4px; }
+@media (max-width: 600px) {
+  .guide { padding-top: 6.5rem; }
+  .intro { padding: 1.35rem 0 1.6rem; }
+  .steps li { padding-left: 2.05rem; }
+}

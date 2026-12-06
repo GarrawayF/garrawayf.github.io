@@ -52,15 +52,23 @@ class PublicApplicantCatalogTests(unittest.TestCase):
         self.assertIn('PDF / 全6ページ', self.html)
         self.assertIn(f'約{round(EXPECTED_SIZE / 1024)} KB', self.html)
 
-    def test_resources_local_and_navigation_limited_to_the_app_and_public_event_list(self):
+    def test_resources_local_and_navigation_limited_to_the_app_and_official_event_pages(self):
         ids = {attrs['id'] for _, attrs in self.tags if 'id' in attrs}
+        official_pages = {
+            'https://garrawayf.github.io/events/',
+            'https://garrawayf.github.io/event-management-demo/',
+            'https://garrawayf.github.io/event-management-demo/resume.html',
+            'https://garrawayf.github.io/events/apply/guide/',
+        }
+        linked_pages = set()
         for tag, attrs in self.tags:
             for attribute in ('src', 'href'):
                 if attribute not in attrs:
                     continue
                 value = urlsplit(attrs[attribute])
-                if attribute == 'href' and attrs[attribute] == 'https://garrawayf.github.io/events/':
+                if attribute == 'href' and attrs[attribute] in official_pages:
                     self.assertEqual(tag, 'a')
+                    linked_pages.add(attrs[attribute])
                     continue
                 self.assertFalse(value.scheme)
                 self.assertFalse(value.netloc)
@@ -71,8 +79,7 @@ class PublicApplicantCatalogTests(unittest.TestCase):
                     self.assertTrue(target.exists(), attrs[attribute])
                 else:
                     self.assertIn(unquote(value.fragment), ids)
-        self.assertIn('href="../"', self.html)
-        self.assertIn('href="../resume.html"', self.html)
+        self.assertEqual(linked_pages, official_pages)
         for filename in ('index.html', 'resume.html'):
             self.assertIn('./catalog/applicant.html', (ROOT / filename).read_text(encoding='utf-8'))
 

@@ -1,0 +1,55 @@
+body:has(.official) :global(.preopenNotice) { display: none; }
+.hero, .after {
+  width: min(1420px, 100%);
+  margin: 0 auto;
+  padding-inline: clamp(20px, 5vw, 78px);
+  display: grid;
+  gap: clamp(24px, 4vw, 68px);
+}
+.hero {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  align-items: center;
+  padding-block: clamp(112px, 11vw, 156px) clamp(38px, 5vw, 80px);
+}
+.kicker { margin: 0 0 16px; font-size: .875rem; font-weight: 800; }
+.intro h1 {
+  margin: 0 0 24px;
+  font: 900 clamp(2.5rem, 5.4vw, 5.5rem)/1.1 "Noto Serif JP", serif;
+  letter-spacing: -.045em;
+}
+.intro > p:not(.kicker), .after p { line-height: 1.8; margin: 0 0 1rem; }
+.apply {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.8rem;
+  min-height: 52px;
+  padding: .9rem 1.3rem;
+  color: white;
+  background: var(--ink);
+  font-weight: 800;
+}
+.apply:hover, .apply:focus-visible { background: #173f76; }
+.intro small { display: block; margin-top: .65rem; font-size: .84rem; line-height: 1.6; }
+.photo img { width: 100%; aspect-ratio: 4/3; height: auto; object-fit: cover; }
+.after {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
+  padding-block: 36px clamp(40px, 5vw, 80px);
+  border-top: 2px solid var(--ink);
+  align-items: start;
+}
+.after h2 { margin: 0 0 1rem; font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 900; }
+.after ol { margin: 0; padding-inline-start: 1.5rem; list-style: decimal; }
+.after li { padding-left: .45rem; }
+.after li::marker { font-weight: 800; }
+.guide, .support a { display: inline-block; color: #164c86; text-decoration: underline; text-underline-offset: 3px; font-weight: 800; }
+.guide { padding-block: 10px; }
+.support { padding: clamp(18px, 2.5vw, 32px); background: var(--yellow); }
+.support a { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .hero, .after { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-block: 96px 26px; gap: 20px; }
+  .intro h1 { margin-bottom: 16px; }
+  .photo img { aspect-ratio: 2.8/1; }
+  .after { gap: 24px; padding-top: 24px; }
+}

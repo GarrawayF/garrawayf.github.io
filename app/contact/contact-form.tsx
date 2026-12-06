@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { CONTACT_EMAILS } from "../site-links";
+import styles from "./contact-event.module.css";
 
 const contactOptions = [
   ["co-creation", "共創・プロジェクト相談"],
@@ -13,7 +14,7 @@ const contactOptions = [
 
 const contactGuidance = {
   "co-creation": "課題・保有アセット・最初に試したいことをご記入ください。",
-  event: "目的・テーマ・対象者・開催希望日をご記入ください。",
+  event: "イベントを主催する方は、開催の申込みへお進みください。",
   media: "媒体・目的・希望日時・掲載予定をご記入ください。",
   other: "ご相談の背景と確認したいことをご記入ください。",
 };
@@ -40,6 +41,7 @@ export default function ContactForm({ initialType = "co-creation" }: { initialTy
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    if (contactType === "event") return;
     const data = new FormData(event.currentTarget);
     const body = [
       `相談種別: ${contactOptions.find(([key]) => key === contactType)?.[1] || "その他"}`,
@@ -62,7 +64,7 @@ export default function ContactForm({ initialType = "co-creation" }: { initialTy
     <section className="contactFormSection" id="contact-form" tabIndex={-1} aria-labelledby="contact-form-title">
       <header className="contactFormHead">
         <h2 id="contact-form-title"><span className="wordUnit">問いを、</span><wbr /><span className="wordUnit">聞かせてください。</span></h2>
-        <p>入力後にメールアプリが開きます。内容を確認して送信してください。</p>
+        <p>{contactType === "event" ? "開催の申込みと、検討段階のご相談を受け付けています。" : "入力後にメールアプリが開きます。内容を確認して送信してください。"}</p>
       </header>
 
       <div className="contactFormBoard">
@@ -75,53 +77,60 @@ export default function ContactForm({ initialType = "co-creation" }: { initialTy
             <small className="contactGuidance" id="contact-guidance">{contactGuidance[contactType]}</small>
           </label>
 
-          <label className="contactFormField">
-            <span>02 / お名前 <b>必須</b></span>
-            <input name="name" type="text" autoComplete="name" maxLength={100} required />
-          </label>
+          {contactType === "event" && (
+            <div className={styles.eventEntry}>
+              <Link href="/events/apply/">イベント開催の申込みへ <span aria-hidden="true">→</span></Link>
+            </div>
+          )}
+          <fieldset className={styles.fields} hidden={contactType === "event"} disabled={contactType === "event"}>
+            <label className="contactFormField">
+              <span>02 / お名前 <b>必須</b></span>
+              <input name="name" type="text" autoComplete="name" maxLength={100} required />
+            </label>
 
-          <label className="contactFormField">
-            <span>03 / 会社・団体名</span>
-            <input name="organization" type="text" autoComplete="organization" maxLength={120} />
-          </label>
+            <label className="contactFormField">
+              <span>03 / 会社・団体名</span>
+              <input name="organization" type="text" autoComplete="organization" maxLength={120} />
+            </label>
 
-          <label className="contactFormField">
-            <span>04 / メールアドレス <b>必須</b></span>
-            <input name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} required />
-          </label>
+            <label className="contactFormField">
+              <span>04 / メールアドレス <b>必須</b></span>
+              <input name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} required />
+            </label>
 
-          <label className="contactFormField">
-            <span>05 / 電話番号</span>
-            <input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={40} />
-          </label>
+            <label className="contactFormField">
+              <span>05 / 電話番号</span>
+              <input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={40} />
+            </label>
 
-          <label className="contactFormField contactFormWide">
-            <span>06 / ご相談内容 <b>必須</b></span>
-            <textarea
-              name="inquiry"
-              rows={8}
-              minLength={20}
-              maxLength={1000}
-              placeholder="背景、実現したいこと、最初に試したいことなどをご記入ください。"
-              required
-            />
-          </label>
+            <label className="contactFormField contactFormWide">
+              <span>06 / ご相談内容 <b>必須</b></span>
+              <textarea
+                name="inquiry"
+                rows={8}
+                minLength={20}
+                maxLength={1000}
+                placeholder="背景、実現したいこと、最初に試したいことなどをご記入ください。"
+                required
+              />
+            </label>
 
-          <label className="contactFormConsent contactFormWide">
-            <input name="consent" type="checkbox" value="yes" required />
-            <span>
-              <Link href="/privacy" target="_blank" rel="noreferrer">プライバシーポリシー</Link>を確認し、問い合わせ情報の取扱いに同意します。
-            </span>
-          </label>
+            <label className="contactFormConsent contactFormWide">
+              <input name="consent" type="checkbox" value="yes" required />
+              <span>
+                <Link href="/privacy" target="_blank" rel="noreferrer">プライバシーポリシー</Link>を確認し、問い合わせ情報の取扱いに同意します。
+              </span>
+            </label>
 
-          <div className="contactFormSubmit contactFormWide">
-            <button type="submit">
-              <span>メールアプリで送信する</span><b>→</b>
-            </button>
-            <p className="contactFormStatus" role="status" aria-live="polite">
-              {message || "宛先：info@garrawayf.com"}
-            </p>
-          </div>
+            <div className="contactFormSubmit contactFormWide">
+              <button type="submit">
+                <span>メールアプリで送信する</span><b>→</b>
+              </button>
+              <p className="contactFormStatus" role="status" aria-live="polite">
+                {message || "宛先：info@garrawayf.com"}
+              </p>
+            </div>
+          </fieldset>
         </form>
         <aside className="contactDirectEmail">
           <span>メールで直接相談する</span>

@@ -157,7 +157,7 @@ const joinSteps = [
 
 const consultationPaths = [
   { no: "01", en: "CO-CREATION", title: "共創・プロジェクト", body: "社会課題／新規事業／実証実験／技術連携", href: "/contact?type=co-creation#contact-form" },
-  { no: "02", en: "HOST AN EVENT", title: "イベント開催", body: "トーク／ワークショップ／共創イベント", href: "/contact?type=event#contact-form" },
+  { no: "02", en: "HOST AN EVENT", title: "イベント開催", body: "トーク／ワークショップ／共創イベント", href: "/events/apply/" },
   { no: "03", en: "MEDIA / VISIT", title: "取材・視察", body: "メディア取材／企業・自治体等の視察", href: "/contact?type=media#contact-form" },
   { no: "04", en: "OTHER", title: "その他", body: "登壇／協業／相談先が分からない内容", href: "/contact?type=other#contact-form" },
 ];
@@ -530,7 +530,7 @@ export default function Home() {
           </div>
           <div className="consultationIntro">
             <strong>4つの入口から、<br />一番近いものを。</strong>
-            <p>選んだ相談種別は、次のフォームへ自動で引き継がれます。迷った場合は「その他」を選んでください。</p>
+            <p>イベントの主催を希望する方は「イベント開催」へ。ほかのご相談は、内容に合う窓口を選んでください。</p>
           </div>
         </header>
 
@@ -543,9 +543,9 @@ export default function Home() {
             <ol>
               <li><b>01</b><span>相談を選ぶ</span></li>
               <li><b>02</b><span>内容を入力</span></li>
-              <li><b>03</b><span>メールで送信</span></li>
+              <li><b>03</b><span>窓口へ送信</span></li>
             </ol>
-            <p><b>約3分</b>で入力できます。問いがまだ言葉になっていなくても、まずは近い入口を選んでください。</p>
+            <p><b>メール相談</b>は、お名前・メールアドレス・相談内容から始められます。</p>
           </aside>
 
           <nav className="consultationChooser" aria-label="相談内容を選択">
@@ -564,14 +564,14 @@ export default function Home() {
                       <small>{item.body}</small>
                     </span>
                     <span className="consultationCardCta">
-                      <span>入力フォームへ<small>相談種別を自動反映</small></span>
+                      <span>{item.en === "HOST AN EVENT" ? "開催の申込みへ" : "入力フォームへ"}<small>{item.en === "HOST AN EVENT" ? "主催者向け" : "相談種別を自動反映"}</small></span>
                       <b aria-hidden="true">→</b>
                     </span>
                   </Link>
                 </li>
               ))}
             </ol>
-            <p className="consultationPrivacy"><b>MAIL APP</b> 入力後にメールアプリが開きます。入力内容はサイトに保存されません。<Link href="/privacy">個人情報の取扱いはこちら</Link></p>
+            <p className="consultationPrivacy"><b>MAIL APP</b> イベント開催以外のご相談は、入力後にメールアプリが開きます。<Link href="/privacy">個人情報の取扱いはこちら</Link></p>
           </nav>
         </div>
       </section>
@@ -593,7 +593,7 @@ export default function Home() {
         <nav aria-label="関連リンク">
           <Link href="/events">Events →</Link>
           <Link href="/contact">Contact →</Link>
-          <a href={withBasePath("/event-management-demo/")}>イベントを申し込む／デモ版 →</a>
+          <Link href="/events/apply/">イベントの開催を申し込む →</Link>
           <Link href="/privacy">Privacy →</Link>
           <a href={SITE_LINKS.webAppTerms} target="_blank" rel="noreferrer">App Terms ↗</a>
           <a href={SITE_LINKS.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>

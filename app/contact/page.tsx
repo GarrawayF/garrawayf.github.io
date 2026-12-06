@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SubpageFooter, SubpageHeader } from "../subpage-chrome";
 import { SITE_LINKS } from "../site-links";
 import ContactForm from "./contact-form";
@@ -26,6 +27,7 @@ export default function ContactPage() {
         <div>
           <p className="sectionTag">FOR EVENT HOSTS</p>
           <h2><span className="wordUnit">場所を借りる</span><wbr /><span className="wordUnit">だけでなく、</span><br /><span className="wordUnit">次の挑戦に</span><wbr /><span className="wordUnit">つなげる。</span></h2>
+          <Link href="/events/apply/" className="eventHeroJump">イベント開催の申込みへ <b aria-hidden="true">→</b></Link>
         </div>
         <ol>
           <li><span>01</span>Garraway Fの目的と運営方針を理解する</li>

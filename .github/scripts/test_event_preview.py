@@ -126,7 +126,9 @@ class PublicEventPreviewTests(unittest.TestCase):
     def test_homepage_entry_and_separate_application_remain(self):
         homepage = (ROOT / 'app/page.tsx').read_text()
         self.assertNotIn('/event-management-demo/concierge.html', homepage)
-        self.assertIn('イベントを申し込む／デモ版', homepage)
+        self.assertRegex(homepage, r'en: "HOST AN EVENT"[^\n]*href: "/events/apply/"')
+        self.assertIn('<Link href="/events/apply/">イベントの開催を申し込む', homepage)
+        self.assertNotIn('イベントを申し込む／デモ版', homepage)
         self.assertNotIn('/event-management-demo/staff.html', homepage)
         self.assertNotIn('/event-management-demo/application.html', homepage)
         for name in ('index.html', 'application.html', 'application.js', 'styles.css', 'mobile-v32.html'):

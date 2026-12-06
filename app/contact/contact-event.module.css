@@ -1,0 +1,18 @@
+.fields {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fields[hidden] { display: none; }
+.eventEntry { grid-column: 1 / -1; }
+.eventEntry a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: .9rem 1.15rem;
+  background: var(--ink);
+  color: white;
+  font-weight: 800;
+}

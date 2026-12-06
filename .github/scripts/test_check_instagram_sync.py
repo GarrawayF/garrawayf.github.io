@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 import sys
 import unittest
+from unittest.mock import patch
 
 
 SPEC = spec_from_file_location("check_instagram_sync", Path(__file__).with_name("check-instagram-sync.py"))
@@ -125,6 +126,35 @@ class InstagramWatchdogTest(unittest.TestCase):
         schedule, acquisition, publication = self.run_checks()
         self.assertEqual((schedule.outcome, acquisition.outcome, publication.outcome), ("OK", "FAIL", "OK"))
 
+    def test_official_verdict_uses_browser_even_when_initial_html_is_old(self):
+        self.responses.update(official_home=watchdog.Response(200, b"<html>old</html>"),
+                              official_status=watchdog.Response(404), official_feed=watchdog.Response(404))
+        with patch.object(watchdog, "check_live_cards", return_value=watchdog.Check("official_domain", "OK", "browser")) as browser:
+            self.assertEqual(self.run_checks()[-1].outcome, "OK")
+            browser.assert_called_once()
+
+    def test_missing_browser_is_unverified_not_a_site_failure(self):
+        post = {"id": "1234", "permalink": "https://www.instagram.com/p/sample/"}
+        feed = response({"posts": [post]})
+        self.public.update(feed_sha256=sha256(feed.body).hexdigest())
+        with patch.object(watchdog.shutil, "which", return_value=None):
+            result = watchdog.check_live_cards(response(self.public), feed, NOW)
+        self.assertEqual(result.outcome, "UNVERIFIED")
+
+    def test_browser_requires_cards_links_and_photos_together(self):
+        expected = [["1234", "https://www.instagram.com/p/sample/"]]
+        page = {"mode": "live", "profile": True, "cards": expected, "images": [True]}
+        self.assertTrue(watchdog.rendered_matches(page, expected))
+        self.assertFalse(watchdog.rendered_matches(dict(page, images=[False]), expected))
+        self.assertFalse(watchdog.rendered_matches(dict(page, cards=[["1234", "wrong"]]), expected))
+        self.assertFalse(watchdog.rendered_matches(dict(page, duplicate=True), expected))
+        self.assertFalse(watchdog.rendered_matches(None, expected))
+
+    def test_paused_means_no_cards_and_working_profile_link(self):
+        self.assertTrue(watchdog.rendered_matches({"mode": "live", "profile": True, "cards": []}, []))
+        self.assertFalse(watchdog.rendered_matches({"mode": "fallback", "profile": True, "cards": []}, []))
+        self.assertFalse(watchdog.rendered_matches({"mode": "live", "profile": False, "cards": []}, []))
+
     def test_expired_source_snapshot_cannot_be_served(self):
         self.public.update(state="expired", source_state="failure", feed_sha256=None)
         self.assertEqual(self.run_checks()[2].outcome, "FAIL")
@@ -132,3 +162,4 @@ class InstagramWatchdogTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

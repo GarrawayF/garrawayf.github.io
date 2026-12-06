@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/scripts/check-instagram-sync.py']
+    paths: ['.github/scripts/check-instagram-sync.py', '.github/scripts/test_check_instagram_sync.py', '.github/workflows/monitor-instagram-sync.yml']
   schedule:
     - cron: '23 */4 * * *'
 
@@ -20,5 +20,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Check schedule, acquisition, and publication independently
+      - name: Test check outcomes and fallback rules
+        run: python3 -m unittest discover -s .github/scripts -p 'test_check_instagram_sync.py'
+      - name: Check schedule, acquisition, publication, and live display
         run: python3 .github/scripts/check-instagram-sync.py

@@ -145,7 +145,14 @@ class ArtifactTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.out = Path(self.temp.name)
         files = {"index.html": "home", "events/index.html": "events", "contact/index.html": "contact", "privacy/index.html": "privacy"}
-        files["events/feed.json"] = json.dumps({"events": [{"id": "fixture"}]})
+        public = {"revision": 1, "notices": [{"id": "prior-notice", "date": "2026-11-10"}], "events": [
+            {"id": "boundary", "date": "2026-12-01", "start_time": "2026-11-30T15:00:00Z"},
+            {"id": "later", "date": "2027-01-10"},
+        ]}
+        files["events/feed.json"] = json.dumps(public)
+        files["events/history.json"] = json.dumps({**public, "events": [
+            {"id": "older", "date": "2026-11-30", "start_time": "2026-11-30T14:59:59Z"}, *public["events"],
+        ]})
         folder = self.out / "instagram-feed"
         folder.mkdir()
         (folder / "status.json").write_text(json.dumps({"state": "unavailable", "schema_version": 1}))
@@ -157,7 +164,18 @@ class ArtifactTests(unittest.TestCase):
     def test_event_feed_is_verified(self):
         expected = verifier.load_expected(self.out)
         self.assertIn("events/feed.json", expected)
+        self.assertIn("events/history.json", expected)
         self.assertIn("events/", expected)
+
+    def test_old_event_or_missing_future_event_blocks_publication(self):
+        path = self.out / "events/feed.json"
+        current = json.loads(path.read_bytes())
+        history = json.loads((self.out / "events/history.json").read_bytes())
+        for events in (history["events"], current["events"][:-1]):
+            with self.subTest(events=events):
+                path.write_text(json.dumps({**current, "events": events}))
+                with self.assertRaises(AssertionError):
+                    verifier.load_expected(self.out)
 
     def test_retired_guide_blocks_publication(self):
         (self.out / "ramen-tech-2026").mkdir()
@@ -188,7 +206,7 @@ class ArtifactTests(unittest.TestCase):
                 '<img src="' + post["image"] + '"><time datetime="' + post["timestamp"] + '">date</time>'
                 '<span data-instagram-caption>Fish &amp; chips &lt;3</span></a></li>')
         (self.out / "index.html").write_text(home)
-        self.assertEqual(len(verifier.load_expected(self.out)), 8)
+        self.assertEqual(len(verifier.load_expected(self.out)), 9)
         (self.out / "index.html").write_text(home.replace("chips", "wrong"))
         with self.assertRaises(AssertionError):
             verifier.load_expected(self.out)

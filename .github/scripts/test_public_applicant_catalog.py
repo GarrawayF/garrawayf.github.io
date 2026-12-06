@@ -9,8 +9,8 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[2] / 'public' / 'event-management-demo'
 CATALOG = ROOT / 'catalog'
 PDF_NAME = 'applicant-guide-20261012.pdf'
-EXPECTED_SIZE = 136495
-EXPECTED_SHA256 = 'b8ca106aad30078982a451172f224d1d7d163ee059abfa431503c92295522e6a'
+EXPECTED_SIZE = 182543
+EXPECTED_SHA256 = '6fd9a8fbdb98c9dedf9961019790c19c2beb3cfc23deef9cdfa0d727e0f4e075'
 
 
 class Tags(HTMLParser):
@@ -47,17 +47,21 @@ class PublicApplicantCatalogTests(unittest.TestCase):
         for attrs in readers:
             self.assertIn('noopener', attrs.get('rel', '').split())
             self.assertIn('noreferrer', attrs.get('rel', '').split())
-        self.assertEqual(downloads[0]['download'], 'GarrawayF_ユーザー用カタログ_20261012.pdf')
+        self.assertEqual(downloads[0]['download'], 'GarrawayF_ユーザー用カタログ_20261206.pdf')
         self.assertIn('新しいタブ', self.html)
         self.assertIn('PDF / 全6ページ', self.html)
+        self.assertIn(f'約{round(EXPECTED_SIZE / 1024)} KB', self.html)
 
-    def test_all_resources_and_navigation_resolve_locally(self):
+    def test_resources_local_and_navigation_limited_to_the_app_and_public_event_list(self):
         ids = {attrs['id'] for _, attrs in self.tags if 'id' in attrs}
         for tag, attrs in self.tags:
             for attribute in ('src', 'href'):
                 if attribute not in attrs:
                     continue
                 value = urlsplit(attrs[attribute])
+                if attribute == 'href' and attrs[attribute] == 'https://garrawayf.github.io/events/':
+                    self.assertEqual(tag, 'a')
+                    continue
                 self.assertFalse(value.scheme)
                 self.assertFalse(value.netloc)
                 self.assertFalse(value.query)
@@ -86,7 +90,9 @@ class PublicApplicantCatalogTests(unittest.TestCase):
         self.assertNotRegex(self.css, r'https?://|@import|url\(')
 
     def test_demo_scope_and_verified_boundaries_are_visible(self):
-        for text in ('デモ版', '架空', '正式な開催承認・承認通知メールは実装していません', '最終利用同意の保存・管理画面への反映を確認済み', '保存・提出・最終利用同意は別の操作', '全30項目', '2026年10月13日版'):
+        for text in ('デモ版', '架空', '確定案内で開催日・本番の開始と終了・完全撤収の時刻を確認',
+                     '「HP掲載」', '主催者側の公開操作は不要', '2026年12月以降', '公式イベント一覧で確認する',
+                     '保存・提出・最終利用同意は別の操作', '全30項目', '2026年12月6日版'):
             self.assertIn(text, self.html)
         self.assertNotIn('E2E未確認', self.html)
         self.assertNotIn('保存〜管理反映の実操作は未確認', self.html)

@@ -132,7 +132,7 @@
     retry.hidden=true;
     status.textContent='開催情報を読み込んでいます…';
     try {
-      const r=await fetch(new URL('../events/feed.json', location.href),{cache:'no-cache',credentials:'omit',redirect:'error',signal:ctl.signal});
+      const r=await fetch(new URL('../events/history.json', location.href),{cache:'no-cache',credentials:'omit',redirect:'error',signal:ctl.signal});
       if(!r.ok)throw Error('feed unavailable');
       const data=await r.json();
       if(!Array.isArray(data?.events)||data.events.length>3000)throw Error('invalid feed');

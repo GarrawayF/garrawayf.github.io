@@ -95,13 +95,16 @@ def load_instagram_expected(out, home):
 def load_expected(out):
     """Fail immediately on an incomplete or unexpected local export."""
     assert not (out / "ramen-tech-2026").exists(), "Retired event guide must not be exported"
-    routes = ["", "events/", "events/feed.json", "contact/", "privacy/"]
+    routes = ["", "events/", "events/feed.json", "events/history.json", "contact/", "privacy/"]
     expected = {
         route: (out / (route + "index.html" if not route or route.endswith("/") else route)).read_bytes()
         for route in routes
     }
     catalogue = json.loads(expected["events/feed.json"])
-    assert isinstance(catalogue.get("events"), list) and catalogue["events"]
+    history = json.loads(expected["events/history.json"])
+    assert isinstance(history.get("events"), list) and history["events"]
+    assert catalogue == {**history, "events": [event for event in history["events"] if event["date"] >= "2026-12-01"]}, \
+        "Visitor feed must contain only events from December 2026 onward and preserve notices"
     expected.update(load_instagram_expected(out, expected[""]))
     return expected
 

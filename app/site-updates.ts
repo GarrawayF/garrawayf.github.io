@@ -1,5 +1,6 @@
 import content from "../content/site-updates.json";
-import { siteUpdatesSchema } from "./site-updates-schema";
+import { siteUpdatesSchema, visitorListings } from "./site-updates-schema";
 
-export const siteUpdates = siteUpdatesSchema.parse(content);
+export const fullSiteUpdates = siteUpdatesSchema.parse(content);
+export const siteUpdates = visitorListings(fullSiteUpdates);
 export const listingBuildTime = Date.now();

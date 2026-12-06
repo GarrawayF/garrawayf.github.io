@@ -15,7 +15,7 @@ const S={date:'2026-11-15',id:'established-record',title:'公開履歴の検証�
 const make=(id,x)=>({...S,id,...x});
 async function render(rows,error=false){
  const nodes=new Map(), find=k=>{if(!nodes.has(k))nodes.set(k,new El(k));return nodes.get(k);};
- const req=(u,o)=>{assert.equal(u.href,'https://example.invalid/events/feed.json');assert.equal(o.credentials,'omit');return error?Promise.reject(Error('offline')):Promise.resolve({ok:true,json:()=>Promise.resolve({events:rows})});};
+ const req=(u,o)=>{assert.equal(u.href,'https://example.invalid/events/history.json');assert.equal(o.credentials,'omit');return error?Promise.reject(Error('offline')):Promise.resolve({ok:true,json:()=>Promise.resolve({events:rows})});};
  const OriginalDate=Date; class Today extends OriginalDate {constructor(...a){super(...(a.length?a:['2026-12-05T01:00:00Z']));}}
  vm.runInNewContext(code,{document:{getElementById:find,createElement:(t)=>new El(t),createDocumentFragment:()=>new El('fragment')},fetch:req,URL,location:{href:'https://example.invalid/event-management-demo/staff.html'},Date:Today,Intl,AbortController,setTimeout,clearTimeout});
  await new Promise(r=>setImmediate(r));

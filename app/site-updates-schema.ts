@@ -59,3 +59,8 @@ export type SiteNotice = z.infer<typeof noticeSchema>;
 export type SiteEvent = z.infer<typeof eventSchema>;
 
 export type SiteUpdates = z.infer<typeof siteUpdatesSchema>;
+
+export function visitorListings(catalogue: SiteUpdates): SiteUpdates {
+  // The schema validates date as the start's calendar day in Japan, even for UTC timestamps.
+  return { ...catalogue, events: catalogue.events.filter((event) => event.date >= "2026-12-01") };
+}

@@ -39,7 +39,7 @@ class PublicEventPreviewTests(unittest.TestCase):
                        'XMLHttpRequest', 'sendBeacon', 'localStorage', 'sessionStorage', 'innerHTML'):
             self.assertNotIn(marker, self.text+script)
         self.assertEqual(script.count('fetch('), 1)
-        self.assertIn("new URL('../events/feed.json', location.href)", script)
+        self.assertIn("new URL('../events/history.json', location.href)", script)
         self.assertIn("credentials:'omit'", script)
         for tag, attrs in self.page.tags:
             self.assertNotIn(tag, ('form', 'textarea', 'iframe'))

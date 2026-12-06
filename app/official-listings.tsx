@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { eventStartsAt, formatEventDate, formatEventHours, getEventState, sortEvents } from "./event-schedule";
-import { siteUpdatesSchema, type SiteEvent, type SiteNotice, type SiteUpdates } from "./site-updates-schema";
+import { siteUpdatesSchema, visitorListings, type SiteEvent, type SiteNotice, type SiteUpdates } from "./site-updates-schema";
 import { useEventClock } from "./use-event-clock";
 import styles from "./official-updates.module.css";
 
@@ -100,7 +100,9 @@ export default function OfficialListings({ notices: builtNotices, events: builtE
       .then((response) => response.ok ? response.json() : null)
       .then((raw: unknown) => {
         const parsed = siteUpdatesSchema.safeParse(raw);
-        if (parsed.success && (parsed.data.revision ?? 0) >= revision && !controller.signal.aborted) setLive(parsed.data);
+        if (parsed.success && (parsed.data.revision ?? 0) >= revision && !controller.signal.aborted) {
+          setLive(visitorListings(parsed.data));
+        }
       })
       .catch(() => { /* Keep the last bundled, validated public catalogue. */ })
       .finally(() => window.clearTimeout(timer));

@@ -16,11 +16,11 @@ class Tags(HTMLParser):
 class EventCatalogTests(unittest.TestCase):
     def test_staff_manual_editions_match_verified_private_pdf_metadata(self):
         html = (ROOT / 'concierge.html').read_text()
-        # Measured from the protected PDFs released on 2026-10-14.
+        # Measured from the protected PDFs released on 2026-12-06.
         # PDF bytes remain in the authenticated server bundle, never this repo.
         expected = {
-            'overview': {'size': 1054273, 'pages': 8, 'title': '概要版'},
-            'detailed': {'size': 2208142, 'pages': 53, 'title': '詳細版'},
+            'overview': {'size': 1296991, 'pages': 9, 'title': '概要版'},
+            'detailed': {'size': 2502216, 'pages': 55, 'title': '詳細版'},
         }
         match = re.search(r'const manuals = (\{[^\n]+\});', html)
         self.assertIsNotNone(match, 'Both manual editions need size/page metadata')
@@ -33,8 +33,8 @@ class EventCatalogTests(unittest.TestCase):
             self.assertIn('id="' + button + '"', html)
             self.assertIn("openManual('" + edition + "')", html)
             self.assertIn(str(expected[edition]['pages']) + ' PAGES', html)
-        self.assertIn('2026年10月14日版', html)
-        self.assertIn("'_20261014.pdf'", html)
+        self.assertIn('2026年12月6日版', html)
+        self.assertIn("'_20261206.pdf'", html)
         self.assertNotIn('保存〜管理反映の実操作は未確認', html)
 
     def test_every_inline_script_has_an_exact_csp_hash(self):

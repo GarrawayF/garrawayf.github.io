@@ -12,6 +12,9 @@ from urllib.request import Request, urlopen
 import json
 import os
 import re
+import shutil
+import socket
+import subprocess
 import time
 
 
@@ -283,6 +286,117 @@ class OfficialPostCards(HTMLParser):
             self.posts.append(attrs["data-instagram-post"])
 
 
+def check_live_cards(pages_status, pages_feed, now):
+    """Observe the public page in a fresh Chrome, without credentials."""
+    stage = "official_domain"
+    status = pages_status.document()
+    if not status or status.get("state") not in PAGES_STATES:
+        return Check(stage, "PENDING", "verified Pages status unavailable for comparison")
+    active = status["state"] in {"fresh", "stale"}
+    expected = []
+    if active:
+        checked = parse_time(status.get("last_fetch_succeeded_at"))
+        if checked is None or checked > now + CLOCK_TOLERANCE:
+            return Check(stage, "FAIL", "invalid Pages acquisition timestamp")
+        active = now - checked < timedelta(hours=72)
+    if active:
+        feed = pages_feed.document()
+        digest = status.get("feed_sha256")
+        if feed is None or not matches(SHA256_VALUE, digest) or sha256(pages_feed.body).hexdigest() != digest:
+            return Check(stage, "PENDING", "Pages status and feed could not be verified together")
+        posts = feed.get("posts")
+        if not isinstance(posts, list) or not 1 <= len(posts) <= 4:
+            return Check(stage, "FAIL", "invalid Pages feed posts")
+        for post in posts:
+            if not isinstance(post, dict) or not matches(re.compile(r"[0-9]{4,25}"), post.get("id")) or not matches(
+                re.compile(r"https://www\.instagram\.com/(?:p|reel|tv)/[\w-]+/?"), post.get("permalink")
+            ):
+                return Check(stage, "FAIL", "invalid Pages feed card")
+            expected.append([post["id"], post["permalink"]])
+        if len({post[0] for post in expected}) != len(expected):
+            return Check(stage, "FAIL", "duplicate Pages feed cards")
+    driver_bin = shutil.which("chromedriver")
+    if not driver_bin and os.environ.get("CHROMEWEBDRIVER"):
+        driver_bin = shutil.which(str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver"))
+    if not driver_bin:
+        return Check(stage, "FAIL", "ChromeDriver unavailable; rendered homepage not verified")
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    base = f"http://127.0.0.1:{port}"
+    def driver(path, method="GET", data=None, timeout=5):
+        req = Request(base + path, data=None if data is None else json.dumps(data).encode(),
+                      headers={"Content-Type": "application/json"}, method=method)
+        with urlopen(req, timeout=timeout) as res:
+            payload = json.load(res)["value"]
+        if isinstance(payload, dict) and payload.get("error"):
+            raise ValueError("WebDriver command failed")
+        return payload
+
+    session = None
+    with subprocess.Popen([driver_bin, f"--port={port}", "--allowed-ips=127.0.0.1"],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
+        try:
+            for _ in range(24):
+                if proc.poll() is not None:
+                    return Check(stage, "FAIL", "ChromeDriver exited before verification")
+                try:
+                    if driver("/status", timeout=1).get("ready"):
+                        break
+                except (OSError, ValueError):
+                    pass
+                time.sleep(.25)
+            else:
+                return Check(stage, "FAIL", "ChromeDriver did not become ready")
+            result = driver("/session", "POST", {"capabilities": {"alwaysMatch": {
+                "browserName": "chrome", "pageLoadStrategy": "eager", "goog:chromeOptions": {
+                    "args": ["--headless=new", "--window-size=412,890", "--disable-dev-shm-usage"]
+                }
+            }}}, timeout=15)
+            sid = result["sessionId"]
+            if not matches(re.compile(r"[a-zA-Z0-9-]+"), sid):
+                return Check(stage, "FAIL", "invalid WebDriver session")
+            session = "/session/" + sid
+            driver(session + "/timeouts", "POST", {"pageLoad": 15000, "script": 5000})
+            driver(session + "/url", "POST", {"url": ENDPOINTS["official_home"]}, timeout=17)
+            script = """
+                const news = document.querySelector('#garraway-instagram-live');
+                const backup = document.querySelector('#instagram');
+                const shown = e => !!e && !e.hidden && !!e.getClientRects().length &&
+                    getComputedStyle(e).visibility !== 'hidden';
+                if (location.origin !== 'https://garrawayf.com' || !shown(news)) return null;
+                if (backup && backup.getClientRects().length &&
+                    getComputedStyle(backup).visibility !== 'hidden') return null;
+                const cards = Array.from(news.querySelectorAll('li[data-instagram-post]'));
+                if (cards.some(e => !shown(e) || !e.querySelector('img')?.naturalWidth)) return null;
+                return {cards: cards.map(e => [e.dataset.instagramPost, e.querySelector('a')?.href]),
+                    profile: !!news.querySelector('a[href="https://www.instagram.com/garrawayf_lounge/"]')};
+            """
+            stop = time.monotonic() + 23
+            while time.monotonic() < stop:
+                page = driver(session + "/execute/sync", "POST", {"script": script, "args": []})
+                if page and page.get("profile") and page.get("cards") == expected:
+                    text = (f"rendered official homepage matches Pages; {len(expected)} cards and images verified"
+                            if expected else "rendered official homepage hides disabled feed and shows profile link")
+                    return Check(stage, "OK", text)
+                time.sleep(.5)
+            return Check(stage, "FAIL", "rendered homepage did not show the verified Pages cards or expected fallback")
+        except (OSError, ValueError, KeyError, TypeError):
+            return Check(stage, "FAIL", "browser verification failed before a matching live display was observed")
+        finally:
+            if session:
+                try:
+                    driver(session, "DELETE", timeout=2)
+                except (OSError, ValueError):
+                    pass
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+
+
 def check_official_domain(home, status, feed, pages_status, now):
     stage = "official_domain"
     website = status.document()
@@ -340,10 +454,16 @@ def inspect(responses, now):
     )
     checks = (schedule, acquisition, publication)
     if all(key in responses for key in ("official_home", "official_status", "official_feed")):
-        checks += (check_official_domain(
-            responses["official_home"], responses["official_status"], responses["official_feed"],
-            responses["pages_status"], now,
-        ),)
+        home = responses["official_home"]
+        # XServer serves an older static fallback and a live client-side Pages bridge.
+        # Check the real rendered cards when that bridge is present; retain the strict
+        # static check if the bridge disappears.
+        if home.code == 200 and home.body and b"garraway-instagram-live-heading" in home.body:
+            checks += (check_live_cards(responses["pages_status"], responses["pages_feed"], now),)
+        else:
+            checks += (check_official_domain(
+                home, responses["official_status"], responses["official_feed"], responses["pages_status"], now,
+            ),)
     return checks
 
 
@@ -362,3 +482,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

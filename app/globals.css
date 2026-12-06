@@ -4672,3 +4672,90 @@ a:focus-visible, summary:focus-visible {
   .labStep:nth-child(3) h3 { font-size: clamp(47px, 14.5vw, 54px); }
   .closing h2 { font-size: clamp(34px, 10.5vw, 46px); }
 }
+
+/* Home: responsive editorial layout. Keep all copy, media, links and section order. */
+#top > section[id] { scroll-margin-top: 100px; }
+#top .heroCopy, #top .heroVisual, #top .socialLiveGrid > *,
+#top .aboutGrid > *, #top .accessSection > * { min-inline-size: 0; }
+#top .heroActions { row-gap: 10px; }
+#top .heroActions a { min-height: 44px; }
+#top .heroLead { max-inline-size: 34em; }
+#top .accessDetails { row-gap: 16px; }
+
+@media (min-width: 1101px) {
+  #top .siteHeader { max-inline-size: 1560px; margin-inline: auto; }
+  #top .desktopNav { gap: clamp(16px, 2vw, 30px); }
+  #top .desktopNav a { display: inline-flex; align-items: center; min-height: 44px; }
+  #top > .hero {
+    height: auto;
+    min-height: min(740px, 100svh);
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    column-gap: clamp(18px, 3vw, 54px);
+    padding-block: clamp(116px, 13vh, 144px) 70px;
+    padding-inline: max(4.5vw, calc((100vw - 1560px) / 2));
+  }
+  #top .heroCopy { padding-bottom: 0; }
+  #top .hero h1 { font-size: clamp(68px, 7.2vw, 116px); line-height: 1.04; }
+  #top .heroVisual { min-height: 0; height: clamp(390px, 63vh, 600px); }
+  #top .heroStatus { left: max(4.5vw, calc((100vw - 1560px) / 2)); }
+  #top .labSteps, #top .peopleGrid { column-gap: clamp(16px, 1.9vw, 30px); }
+  #top .labSteps { margin-top: clamp(36px, 4vw, 64px); }
+  #top .socialLiveGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (min-width: 681px) and (max-width: 1100px) {
+  #top > .hero {
+    min-height: 0;
+    height: auto;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 22px;
+    padding: 124px 4.5vw 66px;
+  }
+  #top .heroCopy { padding-bottom: 0; }
+  #top .hero h1 { font-size: clamp(44px, 7.4vw, 82px); line-height: 1.08; }
+  #top .heroVisual { min-height: 0; height: clamp(310px, 46vw, 470px); }
+  #top .heroStickerOne { width: 92px; height: 92px; }
+  #top .heroStickerTwo { width: 100px; height: 62px; }
+  #top .heroSticker b { font-size: 15px; }
+  #top .heroActions { flex-wrap: wrap; column-gap: 16px; }
+  #top .socialLiveGrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  #top > section[id] { scroll-margin-top: 86px; }
+  #top .siteHeader { grid-template-columns: minmax(0, 1fr) auto auto; }
+  #top .siteHeader .brand { font-size: clamp(20px, 6vw, 26px); }
+  #top .headerCta, #top .mobileMenu summary { min-height: 44px; }
+  #top .mobileMenu summary { min-width: 44px; }
+  #top > .hero {
+    min-height: 0;
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+    padding: 96px clamp(17px, 5vw, 26px) 25px;
+  }
+  #top .heroCopy { padding: 0; }
+  #top .hero h1 { font-size: clamp(39px, 12.6vw, 65px); line-height: 1.08; }
+  #top .heroLead { font-size: 15px; line-height: 1.78; margin-top: 18px; }
+  #top .heroActions { margin-top: 17px; column-gap: 14px; }
+  #top .heroVisual { height: clamp(230px, 66vw, 365px); min-height: 0; margin-top: 0; }
+  #top .heroStatus { position: relative; inset: auto; justify-self: start; }
+  #top .heroStatus small { display: inline; }
+  #top .labSteps, #top .spaceGrid, #top .peopleGrid { scroll-snap-type: x proximity; }
+  #top .labSteps { grid-auto-columns: min(84vw, 340px); }
+  #top .labStep { min-height: 360px; }
+  #top .labStep h3, #top .labStep:nth-child(3) h3 { font-size: clamp(33px, 11.9vw, 53px); }
+  #top .flowCard { min-height: 248px; }
+  #top .flowCard h3 { font-size: clamp(34px, 10.5vw, 49px); }
+  #top .flowCard > p { font-size: 14px; }
+  #top .flowIcon { font-size: clamp(68px, 20vw, 98px); }
+  #top .accessCopy { min-height: 0; }
+  #top .mapWrap, #top .mapWrap iframe { min-height: 250px; }
+}
+@media (max-width: 350px) {
+  #top .heroActions { align-items: flex-start; }
+  #top .heroActions .primaryButton { margin-inline-end: 4px; }
+  #top .flowCard { padding-inline: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #top .ticker > div { animation: none; }
+  #top .spaceCard img { transition: none; }
+}

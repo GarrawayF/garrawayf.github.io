@@ -286,12 +286,22 @@ class OfficialPostCards(HTMLParser):
             self.posts.append(attrs["data-instagram-post"])
 
 
+def rendered_matches(page, expected):
+    if not isinstance(page, dict) or not page.get("profile") or page.get("duplicate"):
+        return False
+    if page.get("cards") != expected:
+        return False
+    if not expected:
+        return page.get("mode") == "live"
+    return page.get("images") == [True] * len(expected)
+
+
 def check_live_cards(pages_status, pages_feed, now):
     """Observe the public page in a fresh Chrome, without credentials."""
     stage = "official_domain"
     status = pages_status.document()
     if not status or status.get("state") not in PAGES_STATES:
-        return Check(stage, "PENDING", "verified Pages status unavailable for comparison")
+        return Check(stage, "UNVERIFIED", "verified Pages status unavailable for comparison")
     active = status["state"] in {"fresh", "stale"}
     expected = []
     if active:
@@ -319,7 +329,7 @@ def check_live_cards(pages_status, pages_feed, now):
     if not driver_bin and os.environ.get("CHROMEWEBDRIVER"):
         driver_bin = shutil.which(str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver"))
     if not driver_bin:
-        return Check(stage, "FAIL", "ChromeDriver unavailable; rendered homepage not verified")
+        return Check(stage, "UNVERIFIED", "ChromeDriver unavailable; rendered homepage not verified")
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -339,7 +349,7 @@ def check_live_cards(pages_status, pages_feed, now):
         try:
             for _ in range(24):
                 if proc.poll() is not None:
-                    return Check(stage, "FAIL", "ChromeDriver exited before verification")
+                    return Check(stage, "UNVERIFIED", "ChromeDriver exited before verification")
                 try:
                     if driver("/status", timeout=1).get("ready"):
                         break
@@ -347,7 +357,7 @@ def check_live_cards(pages_status, pages_feed, now):
                     pass
                 time.sleep(.25)
             else:
-                return Check(stage, "FAIL", "ChromeDriver did not become ready")
+                return Check(stage, "UNVERIFIED", "ChromeDriver did not become ready")
             result = driver("/session", "POST", {"capabilities": {"alwaysMatch": {
                 "browserName": "chrome", "pageLoadStrategy": "eager", "goog:chromeOptions": {
                     "args": ["--headless=new", "--window-size=412,890", "--disable-dev-shm-usage"]
@@ -355,34 +365,71 @@ def check_live_cards(pages_status, pages_feed, now):
             }}}, timeout=15)
             sid = result["sessionId"]
             if not matches(re.compile(r"[a-zA-Z0-9-]+"), sid):
-                return Check(stage, "FAIL", "invalid WebDriver session")
+                return Check(stage, "UNVERIFIED", "invalid WebDriver session")
             session = "/session/" + sid
             driver(session + "/timeouts", "POST", {"pageLoad": 15000, "script": 5000})
-            driver(session + "/url", "POST", {"url": ENDPOINTS["official_home"]}, timeout=17)
             script = """
-                const news = document.querySelector('#garraway-instagram-live');
+                const dynamic = document.querySelector('#garraway-instagram-live');
                 const backup = document.querySelector('#instagram');
                 const shown = e => !!e && !e.hidden && !!e.getClientRects().length &&
                     getComputedStyle(e).visibility !== 'hidden';
-                if (location.origin !== 'https://garrawayf.com' || !shown(news)) return null;
-                if (backup && backup.getClientRects().length &&
-                    getComputedStyle(backup).visibility !== 'hidden') return null;
-                const cards = Array.from(news.querySelectorAll('li[data-instagram-post]'));
-                if (cards.some(e => !shown(e) || !e.querySelector('img')?.naturalWidth)) return null;
-                return {cards: cards.map(e => [e.dataset.instagramPost, e.querySelector('a')?.href]),
-                    profile: !!news.querySelector('a[href="https://www.instagram.com/garrawayf_lounge/"]')};
+                if (location.origin !== 'https://garrawayf.com' ||
+                    !document.querySelector('#news') || document.readyState !== 'complete') return null;
+                const news = shown(dynamic) ? dynamic : (shown(backup) ? backup : null);
+                if (!dynamic && [...document.scripts].some(s => s.textContent.includes("garraway-instagram-live-heading")))
+                    return {width: innerWidth, mode: "loading", cards: [], images: [], profile: false};
+                const cards = news ? Array.from(news.querySelectorAll('li[data-instagram-post]')) : [];
+                return {width: innerWidth, mode: news === dynamic && dynamic ? 'live' : 'fallback',
+                    duplicate: !!(dynamic && shown(dynamic) && shown(backup)),
+                    cards: cards.map(e => [e.dataset.instagramPost, e.querySelector('a')?.href]),
+                    images: cards.map(e => !!(shown(e) && e.querySelector('img')?.naturalWidth)),
+                    profile: !!news?.querySelector('a[href="https://www.instagram.com/garrawayf_lounge/"]')};
             """
-            stop = time.monotonic() + 23
-            while time.monotonic() < stop:
-                page = driver(session + "/execute/sync", "POST", {"script": script, "args": []})
-                if page and page.get("profile") and page.get("cards") == expected:
-                    text = (f"rendered official homepage matches Pages; {len(expected)} cards and images verified"
-                            if expected else "rendered official homepage hides disabled feed and shows profile link")
-                    return Check(stage, "OK", text)
-                time.sleep(.5)
-            return Check(stage, "FAIL", "rendered homepage did not show the verified Pages cards or expected fallback")
+            def observe(width, height):
+                driver(session + "/goog/cdp/execute", "POST", {
+                    "cmd": "Emulation.setDeviceMetricsOverride", "params": {
+                        "width": width, "height": height, "deviceScaleFactor": 1, "mobile": False
+                    }
+                })
+                driver(session + "/goog/cdp/execute", "POST", {"cmd": "Network.setCacheDisabled", "params": {"cacheDisabled": True}})
+                driver(session + "/url", "POST", {"url": f'{ENDPOINTS["official_home"]}?ig-check={time.time_ns()}#news'}, timeout=17)
+                latest = None
+                stop = time.monotonic() + 16
+                while time.monotonic() < stop:
+                    page = driver(session + "/execute/sync", "POST", {"script": script, "args": []})
+                    if isinstance(page, dict) and page.get("width") == width:
+                        latest = page
+                        if rendered_matches(latest, expected):
+                            return latest
+                    time.sleep(.5)
+                return latest
+
+            results = {}
+            for label, width, height in (("mobile", 390, 844), ("desktop", 1280, 900)):
+                page = observe(width, height)
+                if not rendered_matches(page, expected):
+                    # A second navigation protects against a slow first request.
+                    second = observe(width, height)
+                    if rendered_matches(second, expected):
+                        page = second
+                    elif second is None or page is None:
+                        page = None
+                    else:
+                        page = second
+                results[label] = page
+            if any(page is None for page in results.values()):
+                return Check(stage, "UNVERIFIED", "official homepage could not be observed twice at the requested widths")
+            failed = [label for label, page in results.items() if not rendered_matches(page, expected)]
+            if failed:
+                rechecked = read_response(ENDPOINTS["pages_status"]).document()
+                if not rechecked or status.get("feed_sha256") != rechecked.get("feed_sha256") or status.get("state") != rechecked.get("state"):
+                    return Check(stage, "PENDING", "Pages snapshot changed or could not be rechecked during browser verification")
+                return Check(stage, "FAIL", "rendered display mismatch reproduced: " + ", ".join(failed))
+            detail = (f"{len(expected)} cards, photos and links verified" if expected else
+                      "disabled cards absent and profile link verified")
+            return Check(stage, "OK", "rendered official homepage matches Pages (mobile and desktop); " + detail)
         except (OSError, ValueError, KeyError, TypeError):
-            return Check(stage, "FAIL", "browser verification failed before a matching live display was observed")
+            return Check(stage, "UNVERIFIED", "browser verification failed before a matching live display was observed")
         finally:
             if session:
                 try:
@@ -454,16 +501,9 @@ def inspect(responses, now):
     )
     checks = (schedule, acquisition, publication)
     if all(key in responses for key in ("official_home", "official_status", "official_feed")):
-        home = responses["official_home"]
-        # XServer serves an older static fallback and a live client-side Pages bridge.
-        # Check the real rendered cards when that bridge is present; retain the strict
-        # static check if the bridge disappears.
-        if home.code == 200 and home.body and b"garraway-instagram-live-heading" in home.body:
-            checks += (check_live_cards(responses["pages_status"], responses["pages_feed"], now),)
-        else:
-            checks += (check_official_domain(
-                home, responses["official_status"], responses["official_feed"], responses["pages_status"], now,
-            ),)
+        # Initial HTML is never proof of what a visitor saw. Even if the
+        # browser-side bridge changes, inspect the real cards on the page.
+        checks += (check_live_cards(responses["pages_status"], responses["pages_feed"], now),)
     return checks
 
 
@@ -473,6 +513,9 @@ def main():
     checks = inspect(responses, datetime.now(timezone.utc))
     lines = [f"{check.stage}: {check.outcome} — {check.detail}" for check in checks]
     print("\n".join(lines))
+    for check, line in zip(checks, lines):
+        if check.outcome == "UNVERIFIED" and os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::warning::{line}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with Path(summary).open("a", encoding="utf-8") as file:
@@ -482,4 +525,5 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 

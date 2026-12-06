@@ -4759,3 +4759,29 @@ a:focus-visible, summary:focus-visible {
   #top .ticker > div { animation: none; }
   #top .spaceCard img { transition: none; }
 }
+
+/* Visual hierarchy: graphic accents stay subordinate to the text and actions. */
+#top .hero .primaryButton { box-shadow: 4px 4px 0 var(--pink); }
+#top .hero .textButton { text-underline-offset: .28em; }
+#top .hero .eyebrow { line-height: 1.35; }
+#top .heroStatus small { color: #344052; opacity: 1; }
+#top .sectionKicker { line-height: 1.35; }
+#top .accessDetails small { line-height: 1.55; }
+#top .hero a:focus-visible,
+#top .siteHeader :is(a, summary):focus-visible,
+#top .accessSection a:focus-visible {
+  outline: 3px solid #075eaf;
+  outline-offset: 5px;
+}
+@media (min-width: 1101px) {
+  #top .heroPhotoFrame { box-shadow: 12px 12px 0 var(--pink), 14px 14px 0 var(--ink); }
+  #top .aboutGrid { column-gap: clamp(34px, 5vw, 88px); }
+  #top .accessSection { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); }
+}
+@media (max-width: 680px) {
+  #top .heroStickerOne { width: clamp(68px, 22vw, 90px); height: clamp(68px, 22vw, 90px); }
+  #top .heroStickerTwo { height: clamp(47px, 15vw, 58px); }
+  #top .accessSection > .accessPhoto { min-width: 0; }
+  #top .socialLiveHead { row-gap: 16px; }
+  #top .socialLiveHead h2 { font-size: clamp(40px, 13vw, 72px); }
+}

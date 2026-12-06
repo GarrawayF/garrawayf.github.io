@@ -20,7 +20,7 @@ class EventCatalogTests(unittest.TestCase):
         # PDF bytes remain in the authenticated server bundle, never this repo.
         expected = {
             'overview': {'size': 1296991, 'pages': 9, 'title': '概要版'},
-            'detailed': {'size': 2502216, 'pages': 55, 'title': '詳細版'},
+            'detailed': {'size': 2502860, 'pages': 55, 'title': '詳細版'},
         }
         match = re.search(r'const manuals = (\{[^\n]+\});', html)
         self.assertIsNotNone(match, 'Both manual editions need size/page metadata')

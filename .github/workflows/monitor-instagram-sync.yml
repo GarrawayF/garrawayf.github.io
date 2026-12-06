@@ -2,6 +2,9 @@ name: Monitor Instagram sync
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/check-instagram-sync.py']
   schedule:
     - cron: '23 */4 * * *'
 

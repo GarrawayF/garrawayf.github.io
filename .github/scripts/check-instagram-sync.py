@@ -36,6 +36,7 @@ MAX_BODY = 1024 * 1024
 SCHEDULE_LIMIT = timedelta(hours=12)
 ACQUISITION_LIMIT = timedelta(hours=12)
 PUBLICATION_GRACE = timedelta(hours=8)
+NEW_POST_GRACE = timedelta(minutes=45)
 CDN_GRACE = timedelta(minutes=15)
 CLOCK_TOLERANCE = timedelta(minutes=5)
 JST = timezone(timedelta(hours=9), "JST")
@@ -142,7 +143,7 @@ def started_runs(runs):
 def check_schedule(response, now):
     runs = run_records(response)
     if runs is None:
-        return Check("schedule", "FAIL", f"scheduled-run probe: {response.problem()}"), None
+        return Check("schedule", "UNVERIFIED", f"GitHub run history unavailable ({response.problem()}); see acquisition and publication separately"), None
     scheduled = [(start, run) for start, run in started_runs(runs) if run.get("event") == "schedule"]
     if not scheduled:
         return Check("schedule", "FAIL", "no scheduled producer run started"), None
@@ -180,7 +181,7 @@ def check_acquisition(response, latest_run, now):
     return Check("acquisition", "OK", f"last successful acquisition: {show_time(success)}"), source
 
 
-def pending_publication(pages_runs, ready, now, detail):
+def pending_publication(pages_runs, ready, now, detail, grace=PUBLICATION_GRACE):
     runs = run_records(pages_runs)
     if ready is None:
         return Check("publication", "PENDING", detail)
@@ -192,7 +193,7 @@ def pending_publication(pages_runs, ready, now, detail):
         finished = parse_time(last_run.get("updated_at"))
         if finished and now - finished > CDN_GRACE:
             return Check("publication", "FAIL", "Pages run completed, but the public feed did not match the producer")
-    if now - ready > PUBLICATION_GRACE:
+    if now - ready > grace:
         return Check("publication", "FAIL", f"{detail}; producer snapshot ready since {show_time(ready)}")
     return Check("publication", "PENDING", detail)
 
@@ -257,6 +258,12 @@ def check_publication(status_response, feed_response, pages_runs, source, now):
 
     public_digest = public.get("source_feed_sha256")
     if public_digest != expected["feed_sha256"]:
+        shown_latest = parse_time(public.get("latest_post_at"))
+        newer_post = source_latest and (shown_latest is None or source_latest > shown_latest)
+        if newer_post:
+            # Heartbeat-only fetches must not reset the deadline for an unpublished post.
+            ready = source_changed or source_success
+            return pending_publication(pages_runs, ready, now, "Pages is missing the latest post", NEW_POST_GRACE)
         ready = source_changed if source_changed and source_changed > published_at else source_success
         return pending_publication(pages_runs, ready, now, "Pages is waiting for the latest producer snapshot")
     public_latest = parse_time(public.get("latest_post_at"))

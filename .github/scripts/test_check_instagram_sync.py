@@ -65,6 +65,25 @@ class InstagramWatchdogTest(unittest.TestCase):
     def test_match_actual_feed_bytes_and_source_projection(self):
         self.assertEqual([c.outcome for c in self.run_checks()], ["OK", "OK", "OK"])
 
+    def test_github_history_denial_is_not_a_failed_schedule(self):
+        self.responses["producer_runs"] = watchdog.Response(403)
+        self.assertEqual([x.outcome for x in self.run_checks()], ["UNVERIFIED", "OK", "OK"])
+
+    def test_new_post_delay_is_not_reset_by_successful_heartbeat(self):
+        self.source["publication"].update(feed_sha256="a" * 64, latest_post_at=stamp(hours=-1))
+        self.source.update(content_updated_at=stamp(minutes=-55), checked_at=stamp(minutes=-2),
+                           last_fetch_succeeded_at=stamp(minutes=-2))
+        self.responses["pages_runs"] = response({"workflow_runs": []})
+        publication = self.run_checks()[2]
+        self.assertEqual(publication.outcome, "FAIL")
+        self.assertIn("missing the latest post", publication.detail)
+
+    def test_new_post_gets_a_short_publication_window(self):
+        self.source["publication"].update(feed_sha256="a" * 64, latest_post_at=stamp(minutes=-36))
+        self.source.update(content_updated_at=stamp(minutes=-30))
+        self.responses["pages_runs"] = response({"workflow_runs": []})
+        self.assertEqual(self.run_checks()[2].outcome, "PENDING")
+
     def test_manual_and_queued_runs_do_not_count_as_scheduled_starts(self):
         self.responses["producer_runs"] = response({"workflow_runs": [
             action_run(event="workflow_dispatch"), action_run(status="queued", conclusion=None),

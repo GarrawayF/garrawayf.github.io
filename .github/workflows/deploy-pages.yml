@@ -29,12 +29,14 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           path: site
+          persist-credentials: false
       - name: Checkout Instagram snapshot
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: MDL20241119/GarrawayFapp.github.io
           ref: main
           path: published
+          persist-credentials: false
           sparse-checkout: |
             data/instagram.json
             data/instagram-sync-status.json

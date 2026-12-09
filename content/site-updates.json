@@ -1,5 +1,5 @@
 {
-  "revision": 2026113002,
+  "revision": 2026113003,
   "notices": [],
   "events": [
     {
@@ -48,6 +48,17 @@
       "venue": "Garraway F（天神CLASS 3F）",
       "url": "https://www.facebook.com/events/1678717840617248/",
       "start_time": "2026-12-24T14:00:00+09:00"
+    },
+    {
+      "id": "fb-1423290616248042",
+      "date": "2026-12-23",
+      "title": "福岡の学生向け AI勉強会",
+      "organizer": "Garraway F",
+      "venue": "Garraway F（天神CLASS 3F）",
+      "url": "https://www.facebook.com/events/1423290616248042/",
+      "start_time": "2026-12-23T18:00:00+09:00",
+      "end_time": "2026-12-23T19:45:00+09:00",
+      "description": "AIを使ったチラシづくりや、コードで動画を作る体験を通じて、手を動かしながら学ぶ学生向けの勉強会です。大学・専門学校など学校種別は問いません。参加無料、交流会付き。参加方法は詳細をご確認ください。"
     },
     {
       "id": "fb-3204995999705397",

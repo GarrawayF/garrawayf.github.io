@@ -1,5 +1,5 @@
 {
-  "revision": 2026113003,
+  "revision": 2026113004,
   "notices": [],
   "events": [
     {
@@ -21,6 +21,17 @@
       "venue": "Garraway F（天神CLASS 3F）",
       "url": "https://www.facebook.com/events/28925748290429378/",
       "start_time": "2026-12-25T17:00:00+09:00"
+    },
+    {
+      "id": "fb-1888193862530645",
+      "date": "2026-12-25",
+      "title": "クリスマスギャラ談",
+      "organizer": "Garraway F",
+      "venue": "Garraway F（天神CLASS 3F）",
+      "url": "https://www.facebook.com/events/1888193862530645/",
+      "start_time": "2026-12-25T15:00:00+09:00",
+      "end_time": "2026-12-25T16:00:00+09:00",
+      "description": "いつものギャラ談のクリスマス特別回。ミニゲームを交えて、参加者同士の交流を楽しめます。"
     },
     {
       "id": "fb-1582504676979424",

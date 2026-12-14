@@ -24,7 +24,7 @@
 // GitHub-hosted applicant UI. Public demo workflow; no embedded session or records.
 (()=>{'use strict';
  if (location.hostname === 'garrawayf.com' || location.hostname === 'www.garrawayf.com') {
-   location.replace('https://garrawayf.github.io/event-management-demo/');
+   location.replace('/events/apply/');
    return;
  }
 

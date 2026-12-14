@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { withBasePath } from "./base-path";
 import { eventStartsAt, formatEventDate, formatEventHours, getEventState, sortEvents } from "./event-schedule";
 import { siteUpdatesSchema, visitorListings, type SiteEvent, type SiteNotice, type SiteUpdates } from "./site-updates-schema";
 import { useEventClock } from "./use-event-clock";
@@ -89,7 +90,7 @@ function CommunityChats({ events, ended = false, now }: { events: SiteEvent[]; e
   );
 }
 
-const LIVE_LISTINGS = "https://garrawayf.github.io/events/feed.json";
+const LIVE_LISTINGS = withBasePath("/events/feed.json");
 
 export default function OfficialListings({ notices: builtNotices, events: builtEvents, initialNow, revision = 0, compact = false }: Props) {
   const [live, setLive] = useState<SiteUpdates | null>(null);

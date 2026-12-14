@@ -448,6 +448,7 @@ export default function Home() {
         </div>
       </section>
 
+      <span id="sec02" aria-hidden="true" style={{ display: "block", height: 0 }} />
       <section className="joinSection" id="join">
         <header className="joinHead">
           <div className="sectionKicker">08 <span /> JOIN THE COMMUNITY</div>
@@ -480,6 +481,7 @@ export default function Home() {
         <p className="joinNote">作業だけを目的とした場所ではなく、対話と参加から新しいつながりを育てる場です。</p>
       </section>
 
+      <span id="lnk08" aria-hidden="true" style={{ display: "block", height: 0 }} />
       <section className="accessSection" id="access">
         <div className="accessCopy">
           <div className="sectionKicker">09 <span /> ACCESS</div>

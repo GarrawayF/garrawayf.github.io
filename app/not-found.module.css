@@ -1,0 +1,40 @@
+.notice {
+  padding: clamp(125px, 18vh, 190px) 6vw 96px;
+  background: var(--cream);
+  min-height: 75vh;
+}
+.notice p {
+  margin: 0;
+  font: 900 clamp(76px, 13vw, 162px)/1 "Archivo Black", sans-serif;
+  color: var(--blue);
+}
+.notice h1 {
+  font-size: clamp(21px, 4vw, 50px);
+  font-weight: 900;
+  line-height: 1.5;
+  margin: 12px 0 32px;
+}
+.notice nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.notice a {
+  padding: 14px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.notice a::after {
+  margin-left: 1em;
+  content: "→";
+}
+.notice a:hover, .notice a:focus-visible {
+  background: var(--yellow);
+}
+@media (max-width: 600px) {
+  .notice nav { display: grid; }
+  .notice a::after { float: right; }
+}

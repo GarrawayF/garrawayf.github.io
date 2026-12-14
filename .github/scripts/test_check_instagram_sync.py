@@ -130,6 +130,17 @@ class InstagramWatchdogTest(unittest.TestCase):
         self.assertEqual(publication.outcome, "FAIL")
         self.assertIn("Pages run completed", publication.detail)
 
+    def test_heartbeat_lag_uses_new_snapshot_ready_time(self):
+        self.public.update(last_fetch_succeeded_at=stamp(hours=-10))
+        self.responses["pages_runs"] = response({"workflow_runs": [action_run(hours=-4)]})
+        self.assertEqual(self.run_checks()[2].outcome, "PENDING")
+
+    def test_heartbeat_lag_after_new_snapshot_deploy_fails(self):
+        self.public.update(last_fetch_succeeded_at=stamp(hours=-10))
+        self.source.update(last_fetch_succeeded_at=stamp(hours=-2))
+        self.responses["pages_runs"] = response({"workflow_runs": [action_run(hours=-1)]})
+        self.assertEqual(self.run_checks()[2].outcome, "FAIL")
+
     def test_public_feed_byte_mismatch(self):
         self.responses["pages_feed"] = watchdog.Response(200, b"different bytes")
         self.assertEqual(self.run_checks()[2].outcome, "FAIL")

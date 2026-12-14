@@ -10,11 +10,14 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   inspect:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      repair_needed: ${{ steps.watch.outputs.repair_needed }}
     steps:
       - name: Checkout watchdog
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -23,4 +26,27 @@ jobs:
       - name: Test check outcomes and fallback rules
         run: python3 -m unittest discover -s .github/scripts -p 'test_check_instagram_sync.py'
       - name: Check schedule, acquisition, publication, and live display
+        id: watch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/check-instagram-sync.py
+
+  repair-publication:
+    needs: inspect
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.inspect.outputs.repair_needed == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Request one normal deployment if none is already queued or running
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          active=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-pages.yml --branch main --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [[ "$active" != "0" ]]; then
+            echo "Deployment already active; no duplicate requested."
+          else
+            gh workflow run deploy-pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi

@@ -9,6 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 import json
 import os
 import re
@@ -81,11 +82,22 @@ class Check:
 
 
 def read_response(url):
-    request = Request(url, headers={
-        "Accept": "text/html" if url == ENDPOINTS["official_home"] else "application/json",
+    original_url = url
+    parts = urlsplit(url)
+    if parts.hostname in {"raw.githubusercontent.com", "garrawayf.github.io", "garrawayf.com"}:
+        query = parse_qsl(parts.query, keep_blank_values=True)
+        query.append(("_watch", str(time.time_ns())))
+        url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+    headers = {
+        "Accept": "text/html" if original_url == ENDPOINTS["official_home"] else "application/json",
         "Cache-Control": "no-cache",
-        "User-Agent": "garrawayf-instagram-watchdog/1",
-    })
+        "User-Agent": "garrawayf-instagram-watchdog/2",
+    }
+    # Only send the repository-scoped token to its own GitHub API endpoint.
+    token = os.environ.get("GH_TOKEN")
+    if token and original_url == ENDPOINTS["pages_runs"]:
+        headers["Authorization"] = "Bearer " + token
+    request = Request(url, headers=headers)
     for attempt in range(3):
         try:
             with urlopen(request, timeout=12) as response:
@@ -278,7 +290,7 @@ def check_publication(status_response, feed_response, pages_runs, source, now):
         return pending_publication(pages_runs, source_success, now, "Pages feed is unavailable for a verified producer snapshot")
     projected_success = parse_time(public.get("last_fetch_succeeded_at"))
     if source_success and (projected_success is None or source_success - projected_success > PUBLICATION_GRACE):
-        return pending_publication(pages_runs, projected_success or source_success, now, "Pages acquisition timestamp is behind the producer")
+        return pending_publication(pages_runs, source_success, now, "Pages acquisition timestamp is behind the producer")
     return Check("publication", "OK", f"producer checksum matches Pages; latest post: {show_time(source_latest)}")
 
 
@@ -527,6 +539,11 @@ def main():
     if summary:
         with Path(summary).open("a", encoding="utf-8") as file:
             file.write("## Instagram sync watchdog\n\n" + "\n".join(f"- {line}" for line in lines) + "\n")
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with Path(output).open("a", encoding="utf-8") as file:
+            repair = checks[1].outcome == "OK" and checks[2].outcome == "FAIL"
+            file.write(f"repair_needed={str(repair).lower()}\n")
     return int(any(check.outcome == "FAIL" for check in checks))
 
 

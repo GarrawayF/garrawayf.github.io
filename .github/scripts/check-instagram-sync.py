@@ -50,6 +50,11 @@ ERROR_CATEGORIES = {
     "network", "timeout", "transient", "configuration", "invalid_response",
     "invalid_image", "caption_unavailable", "empty_or_incomplete_response",
 }
+WEBDRIVER_ERRORS = {
+    "invalid argument", "invalid session id", "javascript error", "no such window",
+    "script timeout", "session not created", "timeout", "unknown command",
+    "unknown error", "unsupported operation",
+}
 
 
 @dataclass(frozen=True)
@@ -79,6 +84,7 @@ class Check:
     stage: str
     outcome: str
     detail: str
+    repairable: bool = False
 
 
 def read_response(url):
@@ -201,12 +207,12 @@ def pending_publication(pages_runs, ready, now, detail, grace=PUBLICATION_GRACE)
     if after_source and after_source[0].get("status") == "completed":
         last_run = after_source[0]
         if last_run.get("conclusion") != "success":
-            return Check("publication", "FAIL", "Pages run failed after the producer snapshot was ready")
+            return Check("publication", "FAIL", "Pages run failed after the producer snapshot was ready", repairable=True)
         finished = parse_time(last_run.get("updated_at"))
         if finished and now - finished > CDN_GRACE:
-            return Check("publication", "FAIL", "Pages run completed, but the public feed did not match the producer")
+            return Check("publication", "FAIL", "Pages run completed, but the public feed did not match the producer", repairable=True)
     if now - ready > grace:
-        return Check("publication", "FAIL", f"{detail}; producer snapshot ready since {show_time(ready)}")
+        return Check("publication", "FAIL", f"{detail}; producer snapshot ready since {show_time(ready)}", repairable=True)
     return Check("publication", "PENDING", detail)
 
 
@@ -284,14 +290,34 @@ def check_publication(status_response, feed_response, pages_runs, source, now):
     projected_change = parse_time(public.get("content_updated_at"))
     if source_changed and projected_change != source_changed:
         return Check("publication", "FAIL", "Pages content update timestamp differs from the matching producer snapshot")
+    source_is_fresh = (
+        source.get("state") == "success" and source_success is not None
+        and now - ACQUISITION_LIMIT <= source_success <= now + CLOCK_TOLERANCE
+    )
     if state == "expired":
+        if source_is_fresh:
+            return Check("publication", "FAIL", "Pages still hides an expired snapshot after producer acquisition recovered", repairable=True)
         return Check("publication", "OK", "expired snapshot is no longer public")
     if state == "unavailable" and source_latest:
         return pending_publication(pages_runs, source_success, now, "Pages feed is unavailable for a verified producer snapshot")
     projected_success = parse_time(public.get("last_fetch_succeeded_at"))
+    if state in {"fresh", "stale"} and (projected_success is None or projected_success > now + CLOCK_TOLERANCE):
+        return Check("publication", "FAIL", "invalid Pages acquisition timestamp")
+    if source_is_fresh and projected_success and now - projected_success > ACQUISITION_LIMIT:
+        # A new producer heartbeat must not extend the public feed's stale period forever.
+        return Check("publication", "FAIL", f"Pages acquisition timestamp is over 12 hours old: {show_time(projected_success)}", repairable=True)
     if source_success and (projected_success is None or source_success - projected_success > PUBLICATION_GRACE):
         return pending_publication(pages_runs, source_success, now, "Pages acquisition timestamp is behind the producer")
     return Check("publication", "OK", f"producer checksum matches Pages; latest post: {show_time(source_latest)}")
+
+
+def should_repair_publication(checks):
+    stages = {check.stage: check for check in checks}
+    acquisition, publication = stages.get("acquisition"), stages.get("publication")
+    return bool(
+        acquisition and acquisition.outcome == "OK" and publication
+        and publication.outcome == "FAIL" and publication.repairable
+    )
 
 
 class OfficialPostCards(HTMLParser):
@@ -313,6 +339,66 @@ def rendered_matches(page, expected):
     if not expected:
         return page.get("mode") == "live"
     return page.get("images") == [True] * len(expected)
+
+
+def browser_observation(page, width):
+    """A complete page at the expected origin is evidence, including a missing news section."""
+    if (
+        not isinstance(page, dict) or page.get("width") != width
+        or page.get("origin") != "https://garrawayf.com" or page.get("readyState") != "complete"
+        or type(page.get("hasNews")) is not bool
+    ):
+        return None
+    if not page["hasNews"]:
+        return {"width": width, "mode": "missing-news", "cards": [], "images": [], "profile": False}
+    return page
+
+
+class BrowserProbeError(ValueError):
+    """A diagnostic containing only a fixed error category and optional HTTP status."""
+
+
+def webdriver_category(value):
+    category = value.get("error") if isinstance(value, dict) else None
+    return category if isinstance(category, str) and category in WEBDRIVER_ERRORS else "unrecognized WebDriver error"
+
+
+def webdriver_value(request, timeout):
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            body = response.read(65537)
+        if len(body) > 65536:
+            raise BrowserProbeError("oversized WebDriver response")
+        payload = json.loads(body)["value"]
+    except HTTPError as exc:
+        status = exc.code
+        body = exc.read(4097)
+        exc.close()
+        value = None
+        if len(body) <= 4096:
+            try:
+                document = json.loads(body)
+                value = document.get("value") if isinstance(document, dict) else None
+            except (ValueError, RecursionError):
+                pass
+        raise BrowserProbeError(f"HTTP {status} ({webdriver_category(value)})") from None
+    if isinstance(payload, dict) and payload.get("error"):
+        raise BrowserProbeError(webdriver_category(payload))
+    return payload
+
+
+def browser_failure_detail(error, operation):
+    if isinstance(error, BrowserProbeError):
+        category = str(error)
+    elif isinstance(error, TimeoutError):
+        category = "timeout"
+    elif isinstance(error, URLError):
+        category = "network request failed"
+    elif isinstance(error, OSError):
+        category = "browser communication failed"
+    else:
+        category = "invalid WebDriver response"
+    return f"browser verification unavailable during {operation}: {category}"
 
 
 def check_live_cards(pages_status, pages_feed, now):
@@ -356,15 +442,16 @@ def check_live_cards(pages_status, pages_feed, now):
     def driver(path, method="GET", data=None, timeout=5):
         req = Request(base + path, data=None if data is None else json.dumps(data).encode(),
                       headers={"Content-Type": "application/json"}, method=method)
-        with urlopen(req, timeout=timeout) as res:
-            payload = json.load(res)["value"]
-        if isinstance(payload, dict) and payload.get("error"):
-            raise ValueError("WebDriver command failed")
-        return payload
+        return webdriver_value(req, timeout)
 
     session = None
-    with subprocess.Popen([driver_bin, f"--port={port}", "--allowed-ips=127.0.0.1"],
-                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
+    try:
+        process = subprocess.Popen([driver_bin, f"--port={port}", "--allowed-ips=127.0.0.1"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as exc:
+        return Check(stage, "UNVERIFIED", browser_failure_detail(exc, "ChromeDriver startup"))
+    with process as proc:
+        operation = "driver readiness"
         try:
             for _ in range(24):
                 if proc.poll() is not None:
@@ -377,6 +464,7 @@ def check_live_cards(pages_status, pages_feed, now):
                 time.sleep(.25)
             else:
                 return Check(stage, "UNVERIFIED", "ChromeDriver did not become ready")
+            operation = "session creation"
             result = driver("/session", "POST", {"capabilities": {"alwaysMatch": {
                 "browserName": "chrome", "pageLoadStrategy": "eager", "goog:chromeOptions": {
                     "args": ["--headless=new", "--window-size=412,890", "--disable-dev-shm-usage"]
@@ -386,37 +474,44 @@ def check_live_cards(pages_status, pages_feed, now):
             if not matches(re.compile(r"[a-zA-Z0-9-]+"), sid):
                 return Check(stage, "UNVERIFIED", "invalid WebDriver session")
             session = "/session/" + sid
+            operation = "session setup"
             driver(session + "/timeouts", "POST", {"pageLoad": 15000, "script": 5000})
             script = """
+                const observed = {width: innerWidth, origin: location.origin,
+                    readyState: document.readyState, hasNews: !!document.querySelector('#news')};
+                if (observed.origin !== 'https://garrawayf.com' ||
+                    observed.readyState !== 'complete' || !observed.hasNews) return observed;
                 const dynamic = document.querySelector('#garraway-instagram-live');
                 const backup = document.querySelector('#instagram');
                 const shown = e => !!e && !e.hidden && !!e.getClientRects().length &&
                     getComputedStyle(e).visibility !== 'hidden';
-                if (location.origin !== 'https://garrawayf.com' ||
-                    !document.querySelector('#news') || document.readyState !== 'complete') return null;
                 const news = shown(dynamic) ? dynamic : (shown(backup) ? backup : null);
                 if (!dynamic && [...document.scripts].some(s => s.textContent.includes("garraway-instagram-live-heading")))
-                    return {width: innerWidth, mode: "loading", cards: [], images: [], profile: false};
+                    return {...observed, mode: "loading", cards: [], images: [], profile: false};
                 const cards = news ? Array.from(news.querySelectorAll('li[data-instagram-post]')) : [];
-                return {width: innerWidth, mode: news === dynamic && dynamic ? 'live' : 'fallback',
+                return {...observed, mode: news === dynamic && dynamic ? 'live' : 'fallback',
                     duplicate: !!(dynamic && shown(dynamic) && shown(backup)),
                     cards: cards.map(e => [e.dataset.instagramPost, e.querySelector('a')?.href]),
                     images: cards.map(e => !!(shown(e) && e.querySelector('img')?.naturalWidth)),
                     profile: !!news?.querySelector('a[href="https://www.instagram.com/garrawayf_lounge/"]')};
             """
             def observe(width, height):
+                nonlocal operation
+                operation = f"{width}px viewport setup"
                 driver(session + "/goog/cdp/execute", "POST", {
                     "cmd": "Emulation.setDeviceMetricsOverride", "params": {
                         "width": width, "height": height, "deviceScaleFactor": 1, "mobile": False
                     }
                 })
                 driver(session + "/goog/cdp/execute", "POST", {"cmd": "Network.setCacheDisabled", "params": {"cacheDisabled": True}})
+                operation = f"{width}px homepage navigation"
                 driver(session + "/url", "POST", {"url": f'{ENDPOINTS["official_home"]}?ig-check={time.time_ns()}#news'}, timeout=17)
+                operation = f"{width}px rendered display observation"
                 latest = None
                 stop = time.monotonic() + 16
                 while time.monotonic() < stop:
-                    page = driver(session + "/execute/sync", "POST", {"script": script, "args": []})
-                    if isinstance(page, dict) and page.get("width") == width:
+                    page = browser_observation(driver(session + "/execute/sync", "POST", {"script": script, "args": []}), width)
+                    if page is not None:
                         latest = page
                         if rendered_matches(latest, expected):
                             return latest
@@ -443,12 +538,14 @@ def check_live_cards(pages_status, pages_feed, now):
                 rechecked = read_response(ENDPOINTS["pages_status"]).document()
                 if not rechecked or status.get("feed_sha256") != rechecked.get("feed_sha256") or status.get("state") != rechecked.get("state"):
                     return Check(stage, "PENDING", "Pages snapshot changed or could not be rechecked during browser verification")
-                return Check(stage, "FAIL", "rendered display mismatch reproduced: " + ", ".join(failed))
+                labels = [label + (" (news section absent)" if results[label].get("mode") == "missing-news" else "")
+                          for label in failed]
+                return Check(stage, "FAIL", "rendered display mismatch reproduced: " + ", ".join(labels))
             detail = (f"{len(expected)} cards, photos and links verified" if expected else
                       "disabled cards absent and profile link verified")
             return Check(stage, "OK", "rendered official homepage matches Pages (mobile and desktop); " + detail)
-        except (OSError, ValueError, KeyError, TypeError):
-            return Check(stage, "UNVERIFIED", "browser verification failed before a matching live display was observed")
+        except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
+            return Check(stage, "UNVERIFIED", browser_failure_detail(exc, operation))
         finally:
             if session:
                 try:
@@ -542,12 +639,10 @@ def main():
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with Path(output).open("a", encoding="utf-8") as file:
-            repair = checks[1].outcome == "OK" and checks[2].outcome == "FAIL"
+            repair = should_repair_publication(checks)
             file.write(f"repair_needed={str(repair).lower()}\n")
     return int(any(check.outcome == "FAIL" for check in checks))
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
-

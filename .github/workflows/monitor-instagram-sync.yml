@@ -2,6 +2,10 @@ name: Monitor Instagram sync
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Deploy Garraway F website']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths: ['.github/scripts/check-instagram-sync.py', '.github/scripts/test_check_instagram_sync.py', '.github/workflows/monitor-instagram-sync.yml']
@@ -11,6 +15,10 @@ on:
 permissions:
   contents: read
   actions: read
+
+concurrency:
+  group: instagram-monitor-main
+  cancel-in-progress: false
 
 jobs:
   inspect:
@@ -33,7 +41,8 @@ jobs:
 
   repair-publication:
     needs: inspect
-    if: ${{ always() && github.ref == 'refs/heads/main' && needs.inspect.outputs.repair_needed == 'true' }}
+    # A post-deployment verification must never start another deployment loop.
+    if: ${{ !cancelled() && github.event_name != 'workflow_run' && github.ref == 'refs/heads/main' && needs.inspect.outputs.repair_needed == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
@@ -44,9 +53,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          active=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-pages.yml --branch main --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-pages.yml --branch main --limit 20 --json status,event,createdAt,updatedAt,conclusion)
+          active=$(jq '[.[] | select(.status != "completed")] | length' <<< "$runs")
+          cutoff=$(date -u -d '1 hour ago' +%s)
+          recent=$(jq --argjson cutoff "$cutoff" '[.[] | select(.event == "workflow_dispatch" and (.createdAt | fromdateiso8601) >= $cutoff)] | length' <<< "$runs")
+          cache_cutoff=$(date -u -d '15 minutes ago' +%s)
+          published=$(jq --argjson cutoff "$cache_cutoff" '[.[] | select(.status == "completed" and .conclusion == "success" and (.updatedAt | fromdateiso8601) >= $cutoff)] | length' <<< "$runs")
           if [[ "$active" != "0" ]]; then
             echo "Deployment already active; no duplicate requested."
+          elif [[ "$recent" != "0" ]]; then
+            echo "A deployment was requested in the last hour; no repeated repair requested."
+          elif [[ "$published" != "0" ]]; then
+            echo "A deployment just completed; its post-deployment monitor will verify the current publication."
           else
             gh workflow run deploy-pages.yml --repo "$GITHUB_REPOSITORY" --ref main
           fi
+

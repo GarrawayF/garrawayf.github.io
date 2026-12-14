@@ -4646,7 +4646,12 @@ a:focus-visible, summary:focus-visible {
 }
 
 /* Home: responsive editorial layout. Keep all copy, media, links and section order. */
-#top > section[id] { scroll-margin-top: 100px; }
+/* Resolve deep links against real section heights, not the 900px placeholders. */
+#top:has(> :is(#sec02, #join, #lnk08, #access):target) > section {
+  content-visibility: visible;
+}
+#top .floorMap img { aspect-ratio: auto 1500 / 780; }
+#top > :is(section, span)[id] { scroll-margin-top: 100px; }
 #top .heroCopy, #top .heroVisual, #top .socialLiveGrid > *,
 #top .aboutGrid > *, #top .accessSection > * { min-inline-size: 0; }
 #top .heroActions { row-gap: 10px; }
@@ -4692,7 +4697,7 @@ a:focus-visible, summary:focus-visible {
   #top .socialLiveGrid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
-  #top > section[id] { scroll-margin-top: 86px; }
+  #top > :is(section, span)[id] { scroll-margin-top: 86px; }
   #top .siteHeader { grid-template-columns: minmax(0, 1fr) auto auto; }
   #top .siteHeader .brand { font-size: clamp(20px, 6vw, 26px); }
   #top .headerCta, #top .mobileMenu summary { min-height: 44px; }

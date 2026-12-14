@@ -28,7 +28,7 @@ export default function ContactForm({ initialType = "co-creation" }: { initialTy
   const [contactType, setContactType] = useState<ContactType>(() =>
     isContactType(initialType) ? initialType : "co-creation",
   );
-  const [message, setMessage] = useState("");
+  const [fallbackBody, setFallbackBody] = useState("");
 
   useEffect(() => {
     const requestedType = new URLSearchParams(window.location.search).get("type") || "";
@@ -47,7 +47,7 @@ export default function ContactForm({ initialType = "co-creation" }: { initialTy
       `相談種別: ${contactOptions.find(([key]) => key === contactType)?.[1] || "その他"}`,
       `お名前: ${String(data.get("name") || "")}`,
       `会社・団体名: ${String(data.get("organization") || "")}`,
-      `メールアドレス: ${String(data.get("email") || "")}`,
+      `返信先メールアドレス: ${String(data.get("email") || "")}`,
       `電話番号: ${String(data.get("phone") || "")}`,
       "プライバシーポリシー: 2026年9月2日制定版を確認し、取扱いに同意",
       "",
@@ -56,7 +56,7 @@ export default function ContactForm({ initialType = "co-creation" }: { initialTy
     ].join("\n");
     const mailto = `mailto:${CONTACT_EMAILS[0]}?subject=${encodeURIComponent("Garraway Fへのお問い合わせ")}&body=${encodeURIComponent(body)}`;
 
-    setMessage(`メールアプリを開いています。開かない場合は${CONTACT_EMAILS[0]}へ直接お送りください。`);
+    setFallbackBody(body);
     window.location.href = mailto;
   };
 
@@ -64,11 +64,11 @@ export default function ContactForm({ initialType = "co-creation" }: { initialTy
     <section className="contactFormSection" id="contact-form" tabIndex={-1} aria-labelledby="contact-form-title">
       <header className="contactFormHead">
         <h2 id="contact-form-title"><span className="wordUnit">問いを、</span><wbr /><span className="wordUnit">聞かせてください。</span></h2>
-        <p>{contactType === "event" ? "開催の申込みと、検討段階のご相談を受け付けています。" : "入力後にメールアプリが開きます。内容を確認して送信してください。"}</p>
+        <p>{contactType === "event" ? "開催の申込みと、検討段階のご相談を受け付けています。" : "メールアプリで差出人と内容を確認し、「送信」を押してください。"}</p>
       </header>
 
       <div className="contactFormBoard">
-        <form className="contactForm" onSubmit={handleSubmit}>
+        <form className="contactForm" onSubmit={handleSubmit} onChange={() => setFallbackBody("")}>
           <label className="contactFormField contactFormWide">
             <span>01 / 相談内容 <b>必須</b></span>
             <select aria-describedby="contact-guidance" value={contactType} onChange={(event) => setContactType(event.target.value as ContactType)} required>
@@ -94,7 +94,7 @@ export default function ContactForm({ initialType = "co-creation" }: { initialTy
             </label>
 
             <label className="contactFormField">
-              <span>04 / メールアドレス <b>必須</b></span>
+              <span>04 / 返信先メールアドレス <b>必須</b></span>
               <input name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} required />
             </label>
 
@@ -124,11 +124,24 @@ export default function ContactForm({ initialType = "co-creation" }: { initialTy
 
             <div className="contactFormSubmit contactFormWide">
               <button type="submit">
-                <span>メールアプリで送信する</span><b>→</b>
+                <span>メールアプリを開く</span><b>→</b>
               </button>
               <p className="contactFormStatus" role="status" aria-live="polite">
-                {message || "宛先：info@garrawayf.com"}
+                {fallbackBody ? "メールアプリで本文が最後まで入っているか確認し、「送信」を押してください。" : `宛先：${CONTACT_EMAILS[0]}`}
               </p>
+              {fallbackBody && (
+                <details>
+                  <summary>メールアプリが開かない場合</summary>
+                  <p>下の本文をコピーし、件名を「Garraway Fへのお問い合わせ」にして {CONTACT_EMAILS[0]} 宛にお送りください。</p>
+                  <textarea
+                    aria-label="コピー用のメール本文"
+                    value={fallbackBody}
+                    readOnly
+                    rows={8}
+                    onFocus={(event) => event.currentTarget.select()}
+                  />
+                </details>
+              )}
             </div>
           </fieldset>
         </form>

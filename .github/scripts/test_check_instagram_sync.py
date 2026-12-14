@@ -136,7 +136,7 @@ class InstagramWatchdogTest(unittest.TestCase):
         self.assertEqual(self.run_checks()[2].outcome, "PENDING")
 
     def test_heartbeat_lag_after_new_snapshot_deploy_fails(self):
-        self.public.update(last_fetch_succeeded_at=stamp(hours=-10))
+        self.public.update(last_fetch_succeeded_at=stamp(hours=-11))
         self.source.update(last_fetch_succeeded_at=stamp(hours=-2))
         self.responses["pages_runs"] = response({"workflow_runs": [action_run(hours=-1)]})
         self.assertEqual(self.run_checks()[2].outcome, "FAIL")

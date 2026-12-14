@@ -6,6 +6,8 @@ import ContactForm from "./contact-form";
 import Phrase from "../phrase";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://garrawayf.com/contact/" },
+  robots: { index: true, follow: true },
   title: "相談・お問い合わせ｜Garraway F",
   description: "共創・プロジェクト、イベント開催、取材・視察など、Garraway Fへのご相談窓口です。",
 };

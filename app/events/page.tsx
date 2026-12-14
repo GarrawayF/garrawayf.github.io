@@ -8,6 +8,8 @@ import Phrase from "../phrase";
 import styles from "../official-updates.module.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://garrawayf.com/events/" },
+  robots: { index: true, follow: true },
   title: "イベント情報｜Garraway F",
   description: "Garraway Fで開催されるイベントの日程・会場と、開催アーカイブをご案内します。",
 };

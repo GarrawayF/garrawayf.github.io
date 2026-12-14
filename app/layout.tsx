@@ -20,9 +20,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ja">
       <body>
         {children}
-        <div className="preopenNotice" role="status">
-          プレオープン｜試験公開中
-        </div>
       </body>
     </html>
   );

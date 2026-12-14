@@ -1,8 +1,9 @@
 # Garraway F 公式ウェブサイト
 
-プレオープン試験公開用のソースです。
+福岡・天神の Garraway F 公式サイトのソースです。
 
-- 公開URL: https://garrawayf.github.io/
+- 公式URL: https://garrawayf.com/
+- GitHub Pages: https://garrawayf.github.io/
 - 運営主体: トヨタ自動車株式会社
 - 運営受託者・サイト更新: 株式会社Serendipity
 - 公開元: `main` ブランチをGitHub Actionsで静的ビルドし、GitHub Pagesへ配信
@@ -39,8 +40,8 @@ Instagramの認証更新、公開確認、障害時の対応は [SNS運用・復
 
 ## 本公開時の確認
 
-- 「プレオープン｜試験公開中」を削除
-- `noindex, nofollow` を解除
+- トップ・イベント一覧・お問い合わせの正規URLと検索設定を確認
+- 申請画面や404ページは検索対象外のまま維持
 - トヨタ自動車株式会社の承認記録と掲載内容を最終確認
 - 独自ドメイン、メール、DNSを切り替え
 

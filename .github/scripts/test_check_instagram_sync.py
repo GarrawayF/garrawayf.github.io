@@ -266,6 +266,14 @@ class InstagramWatchdogTest(unittest.TestCase):
         self.assertFalse(watchdog.rendered_matches(dict(page, duplicate=True), expected))
         self.assertFalse(watchdog.rendered_matches(None, expected))
 
+    def test_display_mismatch_diagnostic_distinguishes_lazy_photo_from_link_failure(self):
+        expected = [["1234", "https://www.instagram.com/p/sample/"]]
+        page = {"cards": expected, "images": [False], "profile": True}
+        detail = watchdog.mismatch_detail(page, expected)
+        self.assertIn("cards=1/1, photos=0/1, links_match=True", detail)
+        self.assertNotIn("instagram.com", detail)
+        self.assertIn("links_match=False", watchdog.mismatch_detail(dict(page, cards=[]), expected))
+
     def test_complete_page_missing_news_is_a_reproduced_display_failure(self):
         page = {"origin": "https://garrawayf.com", "readyState": "complete", "hasNews": False}
         result, navigations = self.run_fake_browser(page)

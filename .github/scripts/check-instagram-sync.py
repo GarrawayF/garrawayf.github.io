@@ -341,6 +341,17 @@ def rendered_matches(page, expected):
     return page.get("images") == [True] * len(expected)
 
 
+def mismatch_detail(page, expected):
+    if page.get('mode') == 'missing-news':
+        return 'news section absent'
+    cards = page.get('cards')
+    images = page.get('images')
+    return (f"cards={len(cards) if isinstance(cards,list) else 0}/{len(expected)}, "
+            f"photos={sum(x is True for x in images) if isinstance(images,list) else 0}/{len(expected)}, "
+            f"links_match={cards == expected}, profile={page.get('profile') is True}, "
+            f"duplicate={page.get('duplicate') is True}")
+
+
 def browser_observation(page, width):
     """A complete page at the expected origin is evidence, including a missing news section."""
     if (
@@ -489,10 +500,15 @@ def check_live_cards(pages_status, pages_feed, now):
                 if (!dynamic && [...document.scripts].some(s => s.textContent.includes("garraway-instagram-live-heading")))
                     return {...observed, mode: "loading", cards: [], images: [], profile: false};
                 const cards = news ? Array.from(news.querySelectorAll('li[data-instagram-post]')) : [];
+                // Exercise lazy loading as a visitor would: scroll the first unloaded card into view.
+                // Do not count the image as loaded until a later observation confirms naturalWidth.
+                const images = cards.map(e => !!(shown(e) && e.querySelector('img')?.naturalWidth));
+                const pending = cards.find((e, i) => !images[i] && shown(e) && e.querySelector('img'));
+                if (pending) pending.scrollIntoView({block: 'center', behavior: 'instant'});
                 return {...observed, mode: news === dynamic && dynamic ? 'live' : 'fallback',
                     duplicate: !!(dynamic && shown(dynamic) && shown(backup)),
                     cards: cards.map(e => [e.dataset.instagramPost, e.querySelector('a')?.href]),
-                    images: cards.map(e => !!(shown(e) && e.querySelector('img')?.naturalWidth)),
+                    images,
                     profile: !!news?.querySelector('a[href="https://www.instagram.com/garrawayf_lounge/"]')};
             """
             def observe(width, height):
@@ -538,7 +554,7 @@ def check_live_cards(pages_status, pages_feed, now):
                 rechecked = read_response(ENDPOINTS["pages_status"]).document()
                 if not rechecked or status.get("feed_sha256") != rechecked.get("feed_sha256") or status.get("state") != rechecked.get("state"):
                     return Check(stage, "PENDING", "Pages snapshot changed or could not be rechecked during browser verification")
-                labels = [label + (" (news section absent)" if results[label].get("mode") == "missing-news" else "")
+                labels = [label + " (" + mismatch_detail(results[label], expected) + ")"
                           for label in failed]
                 return Check(stage, "FAIL", "rendered display mismatch reproduced: " + ", ".join(labels))
             detail = (f"{len(expected)} cards, photos and links verified" if expected else

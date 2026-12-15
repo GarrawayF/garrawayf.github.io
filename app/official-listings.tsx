@@ -98,7 +98,8 @@ export default function OfficialListings({ notices: builtNotices, events: builtE
   const [published, setPublished] = useState<PublicSnapshot | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 5000);
+    // This refresh does not block rendering. Allow a cold Pages response on slower connections.
+    const timer = window.setTimeout(() => controller.abort(), 12000);
     void fetch(LIVE_LISTINGS, { signal: controller.signal, credentials: "omit", cache: "no-cache", redirect: "error" })
       .then((response) => response.ok ? response.json() : null)
       .then((raw: unknown) => {

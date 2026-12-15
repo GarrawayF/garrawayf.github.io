@@ -112,15 +112,41 @@ def key(card):
     return (moment.astimezone(JST), title)
 
 
+def match_keys(card):
+    # A Facebook event identifier survives title/date corrections. Never collapse
+    # unrelated dates just because the registration site or home page is shared.
+    keys = set()
+    start = key(card)
+    if start:
+        keys.add(("start", *start))
+    for field in ("url", "facebook_url", "detail_url"):
+        link = card.get(field)
+        if not link:
+            continue
+        parsed = urlsplit(link)
+        host, path = parsed.hostname, parsed.path.rstrip("/")
+        if host in {"www.facebook.com", "facebook.com", "m.facebook.com", "web.facebook.com"} and re.fullmatch(r"/events/[0-9]+", path):
+            keys.add(("facebook", path))
+        elif start and host and path and path != "/" and parsed.scheme == "https":
+            keys.add(("link", start[0], host, path, parsed.query))
+    return keys
+
+
 def merge(base, public, now):
     if not isinstance(public, dict) or public.keys() != {"notices", "events"} or public["notices"] != [] or not isinstance(public["events"], list) or len(public["events"]) >= 250:
         raise ValueError("Feed unknown or potentially truncated")
-    pairs = [(key(row), project(row)) for row in public["events"]]
-    ids = {card["id"] for _, card in pairs}
-    if len(ids) != len(pairs):
+    projected = [project(row) for row in public["events"]]
+    ids = {card["id"] for card in projected}
+    if len(ids) != len(projected):
         raise ValueError("Duplicate app event IDs")
     existing = [card for card in base["events"] if not card["id"].startswith("app-event-")]
-    keys = {k for k, _ in pairs if k is not None}
+    keys = set()
+    cards = []
+    for row, card in zip(public["events"], projected):
+        aliases = match_keys(row)
+        if not keys.intersection(aliases):
+            cards.append(card)
+        keys.update(aliases)
     duplicates = ids & {row["id"] for row in base["notices"]}
     if duplicates:
         raise ValueError("Feed collides with a public notice")
@@ -128,7 +154,7 @@ def merge(base, public, now):
     if revision <= base.get("revision", 0):
         raise ValueError("Build clock is not newer than base catalogue")
     return {**base, "revision": revision,
-            "events": [c for c in existing if key(c) not in keys] + [c for _, c in pairs]}
+            "events": [c for c in existing if not keys.intersection(match_keys(c))] + cards}
 
 
 def main(filename):

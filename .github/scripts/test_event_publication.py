@@ -77,6 +77,23 @@ class Publication(unittest.TestCase):
         self.assertEqual(a["url"], b["url"])
         self.assertNotEqual(a["date"], b["date"])
 
+    def test_legacy_public_link_matches_even_after_title_correction(self):
+        self.base["events"].append({"id": "older", "date": "2027-01-01", "title": "旧表記",
+                                    "start_time": "2027-01-01T14:30:00Z", "url": "https://www.facebook.com/events/123456789/"})
+        card = entry(facebook_url="https://m.facebook.com/events/123456789/?ref=calendar")
+        result = merge(self.base, pub(card), NOW)
+        self.assertEqual([e["id"] for e in result["events"]], ["legacy", "app-event-" + TOKEN])
+        self.assertEqual(merge(self.base, pub(), NOW)["events"], self.base["events"])
+        self.base["events"][-1]["url"] = "https://events.example.org/open"
+        self.assertEqual(len(merge(self.base, pub(entry(url="https://events.example.org/open/")), NOW)["events"]), 2)
+        self.base["events"][-1]["start_time"] = "2027-01-01T15:30:00Z"
+        self.assertEqual(len(merge(self.base, pub(entry(url="https://events.example.org/open/")), NOW)["events"]), 3)
+
+    def test_multiple_ids_must_not_duplicate_the_same_public_slot(self):
+        other = "aaaaaaaa-1234-4234-8234-123456789abc"
+        duplicate = entry(id=other, detail_url=ORIGIN + "/events/" + other)
+        self.assertEqual(len(merge(self.base, pub(entry(), duplicate), NOW)["events"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

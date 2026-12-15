@@ -6,6 +6,7 @@ import { withBasePath } from "./base-path";
 import { eventStartsAt, formatEventDate, formatEventHours, getEventState, sortEvents } from "./event-schedule";
 import { siteUpdatesSchema, visitorListings, type SiteEvent, type SiteNotice, type SiteUpdates } from "./site-updates-schema";
 import { useEventClock } from "./use-event-clock";
+import { mergePublicEvents, publicEventsUrl, readPublicEvents, type PublicSnapshot } from "./published-events";
 import styles from "./official-updates.module.css";
 
 type Props = {
@@ -94,6 +95,7 @@ const LIVE_LISTINGS = withBasePath("/events/feed.json");
 
 export default function OfficialListings({ notices: builtNotices, events: builtEvents, initialNow, revision = 0, compact = false }: Props) {
   const [live, setLive] = useState<SiteUpdates | null>(null);
+  const [published, setPublished] = useState<PublicSnapshot | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 5000);
@@ -112,8 +114,40 @@ export default function OfficialListings({ notices: builtNotices, events: builtE
       controller.abort();
     };
   }, [revision]);
+  useEffect(() => {
+    // Scheduled Pages exports remain usable offline. Only a validated public feed supersedes their app cards.
+    let pending: AbortController | null = null;
+    const refresh = async () => {
+      if (pending || document.visibilityState !== "visible") return;
+      const controller = new AbortController();
+      pending = controller;
+      const timer = window.setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(publicEventsUrl, {
+          signal: controller.signal, credentials: "omit", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer",
+        });
+        if (response.status !== 200 || !/^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") ?? "")) return;
+        const data = await response.arrayBuffer();
+        if (data.byteLength > 2000000) return;
+        const cards = readPublicEvents(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(data)));
+        if (cards && !controller.signal.aborted) setPublished(cards);
+      } catch { /* Keep the last validated catalogue until the next successful refresh. */ }
+      finally {
+        window.clearTimeout(timer);
+        pending = null;
+      }
+    };
+    void refresh();
+    document.addEventListener("visibilitychange", refresh);
+    const interval = window.setInterval(refresh, 60000);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+      pending?.abort();
+    };
+  }, []);
   const notices = live?.notices ?? builtNotices;
-  const events = live?.events ?? builtEvents;
+  const events = useMemo(() => mergePublicEvents(live?.events ?? builtEvents, published), [builtEvents, live, published]);
   const schedule = useMemo(() => [
     ...events,
     ...notices.filter((notice) => notice.expires_on).map((notice) => ({ date: notice.expires_on })),

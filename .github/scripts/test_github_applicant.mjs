@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
-const root=fileURLToPath(new URL('../../public/event-management-demo/',import.meta.url));
+const root=fileURLToPath(new URL('../fixtures/retired-events/',import.meta.url));
 const tick=()=>new Promise(r=>setImmediate(r));
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 const helperSource=code=>code.slice(0,code.indexOf('// End async feedback.')+'// End async feedback.'.length);

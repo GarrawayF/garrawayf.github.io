@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { runInNewContext, Script } from 'node:vm';
-const html=readFileSync(new URL('../../public/event-management-demo/concierge.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../fixtures/retired-events/concierge.html',import.meta.url),'utf8');
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(match=>match[1]);
 const source=scripts.find(script=>script.includes('window.GarrawayOperationalProgress={render,bind}'));
 assert.ok(source);

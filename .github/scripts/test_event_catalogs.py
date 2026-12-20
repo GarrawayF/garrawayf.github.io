@@ -7,7 +7,7 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
-ROOT = Path(__file__).resolve().parents[2] / 'public/event-management-demo'
+ROOT = Path(__file__).resolve().parents[2] / '.github/fixtures/retired-events'
 class Tags(HTMLParser):
     def __init__(self, text):
         super().__init__(); self.items = []; self.feed(text)

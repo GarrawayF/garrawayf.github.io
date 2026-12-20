@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const {chromium} = createRequire(import.meta.url)('playwright');
-const html = readFileSync(new URL('../../public/event-management-demo/concierge.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../fixtures/retired-events/concierge.html', import.meta.url), 'utf8');
 const origin = 'https://garrawayf.github.io';
 const entry = origin + '/event-management-demo/concierge.html';
 const api = 'https://garraway-event-review-oct03.delpiero.chatgpt.site/api/github/staff/';

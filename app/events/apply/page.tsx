@@ -34,8 +34,8 @@ export default function EventApplicationPage() {
           <h2 id="after-screening">送信したあとは</h2>
           <ol>
             <li><strong>運営からの連絡を待つ</strong><p>担当者が企画と希望日を確認し、詳細ヒアリングや利用同意の手続きをご案内します。</p></li>
-            <li><strong>日時と利用条件をすり合わせる</strong><p>使いたい機材、準備の開始、本番の開始・終了、完全撤収の時刻を担当者と確認します。</p></li>
-            <li><strong>正式な開催案内を確認する</strong><p>責任者の承認後、運営から届く確定案内で開催日と利用時間をご確認ください。</p></li>
+            <li><strong>日時と利用条件をすり合わせる</strong><p>採用する希望日と利用条件を相談し、準備開始・催事開始・催事終了・完全撤収の4時刻を確認してから、最終同意をお伝えください。</p></li>
+            <li><strong>正式な確定案内を確認する</strong><p>運営責任者（女将）の開催決裁後、運営が主催者に正式な確定案内を送った時点で開催が確定します。公式HPへの掲載には別途、掲載の許諾が必要です。</p></li>
           </ol>
         </div>
         <aside className={styles.support} aria-labelledby="organizer-help">

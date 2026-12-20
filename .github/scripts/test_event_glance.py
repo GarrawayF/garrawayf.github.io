@@ -3,7 +3,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-APP = Path(__file__).resolve().parents[2] / 'public/event-management-demo'
+APP = Path(__file__).resolve().parents[2] / '.github/fixtures/retired-events'
 def vm(src, test):
     subprocess.run(['node','-e',"""const assert=require('node:assert/strict');
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');

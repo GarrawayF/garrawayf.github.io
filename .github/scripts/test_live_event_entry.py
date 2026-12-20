@@ -1,0 +1,64 @@
+"""The public export must contain only official applications, history and inert moved pages."""
+from pathlib import Path
+from html.parser import HTMLParser
+import re
+import unittest
+
+SITE = Path(__file__).resolve().parents[2]
+OLD = SITE / "public/event-management-demo"
+APPLY = SITE / "app/events/apply"
+STAFF = "https://garraway-event-review-oct03.delpiero.chatgpt.site/staff"
+GUEST_PAGES = {"index.html", "resume.html", "application.html", "catalog/applicant.html"}
+STAFF_PAGES = {"concierge.html", "catalog/concierge.html"}
+HISTORY = {"staff.html", "mobile-v32.html", "event-history.js", "event-history.css"}
+
+
+class Tags(HTMLParser):
+    def __init__(self, s):
+        super().__init__()
+        self.tags = []
+        self.feed(s)
+
+    def handle_starttag(self, name, attrs):
+        self.tags.append((name, dict(attrs)))
+
+
+class OfficialEventEntry(unittest.TestCase):
+    def test_only_approved_public_files_remain(self):
+        actual = {p.relative_to(OLD).as_posix() for p in OLD.rglob("*") if p.is_file()}
+        self.assertEqual(actual, GUEST_PAGES | STAFF_PAGES | HISTORY)
+        for path in HISTORY:
+            self.assertNotRegex((OLD / path).read_text(), r"concierge\.html|applicant\.js|/api/(staff|github)/")
+
+    def test_retired_addresses_neither_collect_nor_forward_data(self):
+        for path in GUEST_PAGES | STAFF_PAGES:
+            with self.subTest(path=path):
+                html = (OLD / path).read_text()
+                tags = Tags(html).tags
+                self.assertNotRegex(html, r"デモ|試験|<script|<iframe|<form|<input|<link|<base|<img|/api/|[?]|localStorage")
+                for tag, attrs in tags:
+                    self.assertFalse(any(k.startswith("on") or k in {"src", "ping"} for k in attrs))
+                    self.assertNotEqual(attrs.get("http-equiv", "").lower(), "refresh")
+                self.assertIn('name="referrer" content="no-referrer"', html)
+                csp = next(a["content"] for t, a in tags if a.get("http-equiv") == "Content-Security-Policy")
+                for rule in ["default-src 'none'", "connect-src 'none'", "form-action 'none'", "base-uri 'none'"]:
+                    self.assertIn(rule, csp)
+                links = [a["href"] for t, a in tags if t == "a"]
+                self.assertEqual(links, [STAFF] if path in STAFF_PAGES else ["/events/apply/", "/events/apply/guide/"])
+                if path in GUEST_PAGES:
+                    self.assertIn("再申請は不要", html)
+
+    def test_live_form_and_host_instructions(self):
+        page = (APPLY / "page.tsx").read_text()
+        guide = (APPLY / "guide/page.tsx").read_text()
+        form = "https://docs.google.com/forms/d/e/1FAIpQLSex55VqsY056pZ13Ai57B44QpkD6m2cmQ97RIneSP2MuUrDuA/viewform"
+        self.assertEqual(re.findall(r'https://docs.google.com/forms/[^"]+', page), [form])
+        self.assertIn('id="screening-form"', page)
+        self.assertIn("href={screeningForm}", page)
+        self.assertIn('href="/events/apply/guide/"', page)
+        for s in (page, guide):
+            self.assertNotRegex(s, r"デモ|試験|練習|event-management-demo|/api/github/")
+            for text in ("最終同意", "運営責任者（女将）の開催決裁後", "正式な確定案内", "準備開始・催事開始・催事終了・完全撤収"):
+                self.assertIn(text, s)
+        for text in ("第2希望", "開催確定だけでは掲載されません", "許諾と原稿", "「HP掲載」", "完全撤収後", "終了報告書"):
+            self.assertIn(text, guide)

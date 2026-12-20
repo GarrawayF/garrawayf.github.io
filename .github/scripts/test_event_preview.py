@@ -1,4 +1,4 @@
-"""Public-only regression checks for the isolated staff UI preview."""
+"""Check the public archive and isolated historical UI fixtures."""
 import json
 import re
 import unittest
@@ -27,7 +27,9 @@ class PublicEventPreviewTests(unittest.TestCase):
         self.assertEqual(self.text, (ROOT / 'public/event-management-demo/mobile-v32.html').read_text())
         self.assertIn('過去のイベント', self.text)
         self.assertIn('../events/#past-events', self.text)
-        self.assertIn('./concierge.html', self.text)
+        self.assertNotIn('concierge.html', self.text)
+        self.assertIn('href="/events/apply/"', self.text)
+        self.assertIn('href="/events/apply/guide/"', self.text)
         self.assertIn('./event-history.js', self.text)
         self.assertNotIn('sample-event-', self.text)
         self.assertNotIn('id="data"', self.text)
@@ -58,13 +60,13 @@ class PublicEventPreviewTests(unittest.TestCase):
 
     def test_demo_boundary_is_prominent(self):
         for filename in ('application.html',):
-            html = (ROOT / 'public/event-management-demo' / filename).read_text()
+            html = (ROOT / '.github/fixtures/retired-events' / filename).read_text()
             notice = re.search(r'<div class="demo-notice">(.*?)</div>', html, re.S)[1]
             self.assertIn('<b>デモ版</b>', notice)
             self.assertIn('入力内容は送信されません', notice)
             self.assertIn('Googleスプレッドシートには保存されません', notice)
             self.assertIn('デモ版：入力内容は送信されません', html)
-        script = (ROOT / 'public/event-management-demo/application.js').read_text()
+        script = (ROOT / '.github/fixtures/retired-events/application.js').read_text()
         self.assertIn('event.preventDefault()', script)
         for forbidden in ('fetch(', 'XMLHttpRequest', 'sendBeacon', 'localStorage'):
             self.assertNotIn(forbidden, script)
@@ -72,16 +74,16 @@ class PublicEventPreviewTests(unittest.TestCase):
     def test_six_workflow_names_and_stable_mapping(self):
         names = ['事前申し込み', '詳細すり合わせ', '承認', '開催準備', '当日', '結果報告']
         for filename in ('index.html', 'application.html'):
-            html = (ROOT / 'public/event-management-demo' / filename).read_text()
+            html = (ROOT / '.github/fixtures/retired-events' / filename).read_text()
             steps = re.search(r'<ol class="steps">(.*?)</ol>', html, re.S)[1]
             self.assertEqual(re.findall(r'<span>(.*?)</span>', steps), names)
             self.assertEqual(re.findall(r'<b>(.*?)</b>', steps), ['01', '02', '03', '04', '05', '06'])
             if filename == 'application.html':
                 self.assertIn('現行事前審査フォームの確認事項', html)
-    def test_github_applicant_hosts_actual_secure_ui(self):
+    def test_archived_applicant_ui(self):
         import subprocess
         for filename, script in [('index.html', 'applicant.js'), ('resume.html', 'resume.js')]:
-            html = (ROOT / 'public/event-management-demo' / filename).read_text()
+            html = (ROOT / '.github/fixtures/retired-events' / filename).read_text()
             self.assertIn('デモ版', html)
             self.assertNotIn('script.google.com', html)
             self.assertNotIn('google.script', html)
@@ -91,10 +93,10 @@ class PublicEventPreviewTests(unittest.TestCase):
             self.assertIn('./' + script, html)
         subprocess.run(['node', str(ROOT / '.github/scripts/test_github_applicant.mjs')], check=True)
 
-    def test_github_management_hosts_actual_secure_ui(self):
+    def test_archived_management_ui(self):
         import base64
         import hashlib
-        html = (ROOT / 'public/event-management-demo/concierge.html').read_text()
+        html = (ROOT / '.github/fixtures/retired-events/concierge.html').read_text()
         tags = Page(html).tags
         self.assertIn('デモ版', html)
         self.assertIn('staff-login-form', html)
@@ -117,13 +119,13 @@ class PublicEventPreviewTests(unittest.TestCase):
         config = re.search(r'<script[^>]*id="config"[^>]*>(.*?)</script>',html,re.S)[1]
         self.assertEqual(json.loads(config), {'mode':'shared-login'})
 
-    def test_management_scripts_parse_before_publication(self):
+    def test_archived_management_scripts_parse(self):
         import subprocess
-        html = (ROOT / 'public/event-management-demo/concierge.html').read_text()
+        html = (ROOT / '.github/fixtures/retired-events/concierge.html').read_text()
         scripts = [body for attrs, body in re.findall(r'<script([^>]*)>([\s\S]*?)</script>', html) if 'application/json' not in attrs]
         subprocess.run(['node', '--input-type=module', '-e', "import vm from 'node:vm'; import fs from 'node:fs'; for (const code of JSON.parse(fs.readFileSync(0,'utf8'))) new vm.Script(code);"], input=json.dumps(scripts), text=True, check=True)
 
-    def test_homepage_entry_and_separate_application_remain(self):
+    def test_official_homepage_no_longer_links_to_archived_pages(self):
         homepage = (ROOT / 'app/page.tsx').read_text()
         self.assertNotIn('/event-management-demo/concierge.html', homepage)
         self.assertRegex(homepage, r'en: "HOST AN EVENT"[^\n]*href: "/events/apply/"')
@@ -131,8 +133,8 @@ class PublicEventPreviewTests(unittest.TestCase):
         self.assertNotIn('イベントを申し込む／デモ版', homepage)
         self.assertNotIn('/event-management-demo/staff.html', homepage)
         self.assertNotIn('/event-management-demo/application.html', homepage)
-        for name in ('index.html', 'application.html', 'application.js', 'styles.css', 'mobile-v32.html'):
-            self.assertTrue((ROOT / 'public/event-management-demo' / name).is_file())
+        for name in ('index.html', 'application.html', 'application.js', 'styles.css'):
+            self.assertTrue((ROOT / '.github/fixtures/retired-events' / name).is_file())
 
 
 if __name__ == '__main__':

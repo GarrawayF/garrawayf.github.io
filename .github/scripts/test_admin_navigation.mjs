@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const html=readFileSync(new URL('../../public/event-management-demo/concierge.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../fixtures/retired-events/concierge.html',import.meta.url),'utf8');
 const helper=html.slice(html.indexOf('function createStaffNavigationIndex'),html.indexOf('window.gfStartStaffApp_='));
 const renderer=html.slice(html.indexOf('async function render({navigationOnly'),html.indexOf('let focusedWork=null;'));
 let checks=0;const check=(a,b)=>{assert.deepEqual(a,b);checks++;};

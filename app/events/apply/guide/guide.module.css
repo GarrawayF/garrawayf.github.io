@@ -44,7 +44,6 @@
 .steps p, .help p { margin: .45rem 0 0; }
 .help { padding: 1.2rem 1.35rem; background: #fff2f7; border-left: .25rem solid #a91259; }
 .mail { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
-.training { margin: 1rem 0 0; font-size: .93rem; }
 .guide a:focus-visible { outline: 3px solid #2459a2; outline-offset: 4px; }
 @media (max-width: 600px) {
   .guide { padding-top: 6.5rem; }

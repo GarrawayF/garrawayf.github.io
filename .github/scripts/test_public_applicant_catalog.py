@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-ROOT = Path(__file__).resolve().parents[2] / 'public' / 'event-management-demo'
+ROOT = Path(__file__).resolve().parents[2] / '.github' / 'fixtures' / 'retired-events'
 CATALOG = ROOT / 'catalog'
 PDF_NAME = 'applicant-guide-20261012.pdf'
 EXPECTED_SIZE = 182543

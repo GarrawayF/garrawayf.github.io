@@ -1545,8 +1545,10 @@ a:focus-visible, summary:focus-visible {
 .joinSection,
 .accessSection,
 .consultationSection {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
+  /* These are the site's primary, anchor-addressable sections. Keeping
+     them in the normal layout avoids blank backgrounds during fast scroll
+     and incorrect anchor offsets on Safari. Images remain lazily loaded. */
+  content-visibility: visible;
 }
 
 @media (min-width: 681px) and (max-width: 960px) {
@@ -4720,17 +4722,12 @@ a:focus-visible, summary:focus-visible {
   #top .labSteps { grid-auto-columns: min(84vw, 340px); }
   #top .labStep { min-height: 360px; }
   #top .labStep h3, #top .labStep:nth-child(3) h3 { font-size: clamp(33px, 11.9vw, 53px); }
-  #top .flowCard { min-height: 248px; }
-  #top .flowCard h3 { font-size: clamp(34px, 10.5vw, 49px); }
-  #top .flowCard > p { font-size: 14px; }
-  #top .flowIcon { font-size: clamp(68px, 20vw, 98px); }
   #top .accessCopy { min-height: 0; }
   #top .mapWrap, #top .mapWrap iframe { min-height: 250px; }
 }
 @media (max-width: 350px) {
   #top .heroActions { align-items: flex-start; }
   #top .heroActions .primaryButton { margin-inline-end: 4px; }
-  #top .flowCard { padding-inline: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #top .ticker > div { animation: none; }
@@ -4818,4 +4815,62 @@ a:focus-visible, summary:focus-visible {
       animation-timeline: scroll(root block);
     }
   }
+}
+
+
+/* Four functions: the compact cards are not the retired giant-icon layout.
+   Keep each symbol contained in its own circle and prevent sticky hover
+   effects or legacy padding from obscuring text on touchscreens. */
+#engine .flowGrid { min-width: 0; }
+#engine .flowCard { min-width: 0; }
+#engine .flowCard:hover { transform: none; box-shadow: none; z-index: auto; }
+#engine .flowCore .flowIcon { flex: none; position: static; line-height: 1; }
+#engine .flowCore h3 { line-height: 1.03; }
+#engine .flowCard > .flowOutput { min-width: 0; }
+@media (min-width: 961px) {
+  #engine .flowCard { min-height: 328px; }
+  #engine .flowCore h3 { font-size: clamp(45px, 4.75vw, 70px); }
+}
+@media (max-width: 680px) {
+  #engine .flowGrid {
+    margin-top: 22px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 0;
+    overflow: visible;
+  }
+  #engine .flowCard {
+    min-height: 0;
+    padding: 0;
+    grid-template-columns: 60px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  #engine .flowCore {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px 10px;
+    padding: 12px;
+  }
+  #engine .flowCore .flowIcon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    overflow: hidden;
+  }
+  #engine .flowCore h3 {
+    font-size: clamp(32px, 10.1vw, 44px);
+    letter-spacing: -.065em;
+    white-space: nowrap;
+    margin: 0;
+  }
+  #engine .flowCore p { font-size: 14px; line-height: 1.65; }
+  #engine .flowCard > .flowOutput { padding-inline: 12px; }
+  #engine .flowCard:hover { box-shadow: 3px 3px 0 var(--ink); }
+}
+@media (max-width: 360px) {
+  #engine .flowCard { grid-template-columns: 52px minmax(0, 1fr); }
+  #engine .flowCard .flowTop { padding-inline: 4px; }
+  #engine .flowCard .flowTop span { width: 39px; }
+  #engine .flowCore { padding-inline: 9px; gap: 7px 8px; }
+  #engine .flowCard > .flowOutput { padding-inline: 9px; }
+  #engine .flowCard:not(:last-child)::after { left: 12px; }
 }

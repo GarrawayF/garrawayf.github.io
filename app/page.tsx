@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const stats = [
-  { value: "25,000+", label: "COMMUNITY MEMBERS", ja: "コミュニティ会員" },
+  { value: "26,000+", label: "COMMUNITY MEMBERS", ja: "コミュニティ会員" },
   { value: "93,000+", label: "TOTAL VISITS", ja: "累計来館" },
   { value: "100+", label: "CO-CREATIONS", ja: "共創プロジェクト" },
 ];
@@ -241,7 +241,7 @@ export default function Home() {
       </div>
 
       <section className="stats" aria-label="Garraway Fの実績">
-        <p className="statsIntro">SINCE 2019 / AS OF SEP 2026<br /><b>つながりが、動き出している。</b></p>
+        <p className="statsIntro">SINCE 2019 / COMMUNITY IN NUMBERS<br /><b>つながりが、動き出している。</b></p>
         {stats.map((stat) => (
           <div className="stat" key={stat.label}>
             <strong>{stat.value}</strong>

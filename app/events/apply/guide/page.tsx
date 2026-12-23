@@ -21,6 +21,7 @@ export default function EventHostGuidePage() {
           <h1>イベント主催者ガイド</h1>
           <p>開催が確定するのは、運営責任者（女将）の開催決裁後、運営が主催者へ<strong>正式な確定案内</strong>を送った時点です。申請の受付・開催決裁・公式HPへの掲載はそれぞれ別の手続きです。</p>
           <Link className={styles.action} href="/events/apply/">新規イベント申請の入口へ <span aria-hidden="true">→</span></Link>
+          <p><a href="/manuals/garrawayf-event-application.pdf" target="_blank" rel="noopener noreferrer">イベント申請マニュアル（PDF）を読む ↗</a></p>
         </header>
 
         <ol className={styles.steps} aria-label="正式申込から終了報告までの手順">

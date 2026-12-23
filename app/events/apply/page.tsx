@@ -23,6 +23,7 @@ export default function EventApplicationPage() {
           <p>初めて申請する方は、イベント申請アプリに企画の概要を入力し、メール本人確認からお進みください。</p>
           <a id="screening-form" className={styles.apply} href={applicationPortal} rel="noreferrer">イベント申請アプリを開く <span aria-hidden="true">↗</span></a>
           <small>受付番号を保存し、登録メールに届く確認コードで詳細入力へ。申請の受付だけでは開催日時は確定しません。</small>
+          <a className={styles.guide} href={withBasePath("/manuals/garrawayf-event-application.pdf")} target="_blank" rel="noopener noreferrer">イベント申請マニュアル（PDF）を読む <span aria-hidden="true">↗</span></a>
           <Link className={styles.guide} href="/events/apply/guide/">申込みから開催後までの主催者ガイド <span aria-hidden="true">→</span></Link>
         </div>
         <div className={styles.photo}>

@@ -7,10 +7,10 @@ import styles from "./apply.module.css";
 
 export const metadata: Metadata = {
   title: "イベント開催の申込み｜Garraway F",
-  description: "Garraway Fでイベントを主催する方へ。公式の事前審査フォームと、開催確定までの流れをご案内します。",
+  description: "Garraway Fでイベントを主催する方へ。公式イベント申請アプリと、開催確定までの流れをご案内します。",
 };
 
-const screeningForm = "https://docs.google.com/forms/d/e/1FAIpQLSex55VqsY056pZ13Ai57B44QpkD6m2cmQ97RIneSP2MuUrDuA/viewform";
+const applicationPortal = "https://garrawayf-event-application.delpiero.chatgpt.site/";
 
 export default function EventApplicationPage() {
   return (
@@ -20,9 +20,9 @@ export default function EventApplicationPage() {
         <div className={styles.intro}>
           <p className={styles.kicker}>イベント主催者の方へ</p>
           <h1 id="event-application-title">イベント開催の<br />申込み</h1>
-          <p>Garraway Fで開きたい企画を、事前審査フォームからお送りください。運営が内容を確認し、ご連絡します。</p>
-          <a id="screening-form" className={styles.apply} href={screeningForm}>事前審査フォームを開く <span aria-hidden="true">↗</span></a>
-          <small>Googleフォームが開きます。送信後も、開催日時は未確定です。</small>
+          <p>初めて申請する方は、イベント申請アプリに企画の概要を入力し、メール本人確認からお進みください。</p>
+          <a id="screening-form" className={styles.apply} href={applicationPortal} rel="noreferrer">イベント申請アプリを開く <span aria-hidden="true">↗</span></a>
+          <small>受付番号を保存し、登録メールに届く確認コードで詳細入力へ。申請の受付だけでは開催日時は確定しません。</small>
           <Link className={styles.guide} href="/events/apply/guide/">申込みから開催後までの主催者ガイド <span aria-hidden="true">→</span></Link>
         </div>
         <div className={styles.photo}>
@@ -33,15 +33,15 @@ export default function EventApplicationPage() {
         <div>
           <h2 id="after-screening">送信したあとは</h2>
           <ol>
-            <li><strong>運営からの連絡を待つ</strong><p>担当者が企画と希望日を確認し、詳細ヒアリングや利用同意の手続きをご案内します。</p></li>
+            <li><strong>詳細入力・審査申請を行う</strong><p>受付番号を保存し、アプリで必要情報を入力して審査申請してください。運営からのお知らせは登録メールにも届きます。</p></li>
             <li><strong>日時と利用条件をすり合わせる</strong><p>採用する希望日と利用条件を相談し、準備開始・催事開始・催事終了・完全撤収の4時刻を確認してから、最終同意をお伝えください。</p></li>
             <li><strong>正式な確定案内を確認する</strong><p>運営責任者（女将）の開催決裁後、運営が主催者に正式な確定案内を送った時点で開催が確定します。公式HPへの掲載には別途、掲載の許諾が必要です。</p></li>
           </ol>
         </div>
         <aside className={styles.support} aria-labelledby="organizer-help">
           <h2 id="organizer-help">相談・変更したい方へ</h2>
-          <p>提出済みの内容を変更する場合は、担当者からのメールに返信してください。</p>
-          <p>開催を検討中の方、フォームを使えない方、運営からの連絡が届かない方はこちらへ。</p>
+          <p>旧フォームで提出済みの方は再申請不要です。変更や確認は担当者からのメールに返信してください。新アプリから申請した方は、受付番号と登録メールで手続きを再開してください。</p>
+          <p>メールが届かない場合は迷惑メールフォルダもご確認ください。申請アプリを使えない場合やご相談はこちらへ。</p>
           <a href={`mailto:${CONTACT_EMAILS[0]}`}>{CONTACT_EMAILS[0]}</a>
         </aside>
       </section>

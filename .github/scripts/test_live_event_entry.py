@@ -51,10 +51,15 @@ class OfficialEventEntry(unittest.TestCase):
     def test_live_form_and_host_instructions(self):
         page = (APPLY / "page.tsx").read_text()
         guide = (APPLY / "guide/page.tsx").read_text()
-        form = "https://docs.google.com/forms/d/e/1FAIpQLSex55VqsY056pZ13Ai57B44QpkD6m2cmQ97RIneSP2MuUrDuA/viewform"
-        self.assertEqual(re.findall(r'https://docs.google.com/forms/[^"]+', page), [form])
+        portal = "https://garrawayf-event-application.delpiero.chatgpt.site/"
+        self.assertNotIn("docs.google.com/forms/", page)
+        self.assertEqual(re.findall(r'https://garrawayf-event-application\.delpiero\.chatgpt\.site/[^"]*', page), [portal])
         self.assertIn('id="screening-form"', page)
-        self.assertIn("href={screeningForm}", page)
+        self.assertIn("href={applicationPortal}", page)
+        self.assertIn("旧フォームで提出済みの方は再申請不要", page)
+        self.assertIn("旧フォームで申請済みの方は再申請不要", guide)
+        self.assertIn("受付番号", page)
+        self.assertIn("迷惑メール", page)
         self.assertIn('href="/events/apply/guide/"', page)
         for s in (page, guide):
             self.assertNotRegex(s, r"デモ|試験|練習|event-management-demo|/api/github/")

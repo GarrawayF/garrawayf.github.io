@@ -20,9 +20,9 @@ export default function EventApplicationPage() {
         <div className={styles.intro}>
           <p className={styles.kicker}>イベント主催者の方へ</p>
           <h1 id="event-application-title">イベント開催の<br />申込み</h1>
-          <p>初めて申請する方は、イベント申請アプリに企画の概要を入力し、メール本人確認からお進みください。</p>
+          <p>初めて申請する方は、最初に登録メールへ確認コードを送り、到着を待つ間にイベント概要を入力してください。</p>
           <a id="screening-form" className={styles.apply} href={applicationPortal} rel="noreferrer">イベント申請アプリを開く <span aria-hidden="true">↗</span></a>
-          <small>受付番号を保存し、登録メールに届く確認コードで詳細入力へ。申請の受付だけでは開催日時は確定しません。</small>
+          <small>初回のメール本人確認は1回だけ。受付番号（申請年月＋連番3桁）を保存して詳細入力へ。申請の受付だけでは開催日時は確定しません。</small>
           <a className={styles.guide} href={withBasePath("/manuals/garrawayf-event-application.pdf")} target="_blank" rel="noopener noreferrer">イベント申請マニュアル（PDF）を読む <span aria-hidden="true">↗</span></a>
           <Link className={styles.guide} href="/events/apply/guide/">申込みから開催後までの主催者ガイド <span aria-hidden="true">→</span></Link>
         </div>
@@ -34,7 +34,7 @@ export default function EventApplicationPage() {
         <div>
           <h2 id="after-screening">送信したあとは</h2>
           <ol>
-            <li><strong>詳細入力・審査申請を行う</strong><p>受付番号を保存し、アプリで必要情報を入力して審査申請してください。運営からのお知らせは登録メールにも届きます。</p></li>
+            <li><strong>詳細入力・審査申請を行う</strong><p>受付番号を保存し、アプリで基本設定を確認して、異なる点だけ変更し審査申請してください。運営からのお知らせは登録メールにも届きます。</p></li>
             <li><strong>日時と利用条件をすり合わせる</strong><p>採用する希望日と利用条件を相談し、準備開始・催事開始・催事終了・完全撤収の4時刻を確認してから、最終同意をお伝えください。</p></li>
             <li><strong>正式な確定案内を確認する</strong><p>運営責任者（女将）の開催決裁後、運営が主催者に正式な確定案内を送った時点で開催が確定します。公式HPへの掲載には別途、掲載の許諾が必要です。</p></li>
           </ol>

@@ -35,6 +35,7 @@ ENDPOINTS = {
 }
 MAX_BODY = 1024 * 1024
 SCHEDULE_LIMIT = timedelta(hours=12)
+SCHEDULE_WARNING = timedelta(hours=2)
 ACQUISITION_LIMIT = timedelta(hours=12)
 PUBLICATION_GRACE = timedelta(hours=8)
 NEW_POST_GRACE = timedelta(minutes=45)
@@ -168,7 +169,14 @@ def check_schedule(response, now):
     start, latest = scheduled[0]
     if not now - SCHEDULE_LIMIT <= start <= now + CLOCK_TOLERANCE:
         return Check("schedule", "FAIL", f"last scheduled start: {show_time(start)}"), latest
-    return Check("schedule", "OK", f"scheduled run started: {show_time(start)}"), latest
+    age = max(now - start, timedelta(0))
+    gap = start - scheduled[1][0] if len(scheduled) > 1 else None
+    detail = f"scheduled run started: {show_time(start)}; current age: {age.total_seconds() / 60:.0f} min"
+    if gap is not None:
+        detail += f"; previous start interval: {gap.total_seconds() / 60:.0f} min"
+    if age >= SCHEDULE_WARNING or (gap is not None and gap >= SCHEDULE_WARNING):
+        return Check("schedule", "WARN", detail + "; 30-minute schedule delayed"), latest
+    return Check("schedule", "OK", detail), latest
 
 
 def check_acquisition(response, latest_run, now):
@@ -646,7 +654,7 @@ def main():
     lines = [f"{check.stage}: {check.outcome} — {check.detail}" for check in checks]
     print("\n".join(lines))
     for check, line in zip(checks, lines):
-        if check.outcome == "UNVERIFIED" and os.environ.get("GITHUB_ACTIONS") == "true":
+        if check.outcome in {"UNVERIFIED", "WARN"} and os.environ.get("GITHUB_ACTIONS") == "true":
             print(f"::warning::{line}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:

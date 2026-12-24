@@ -141,6 +141,39 @@ class InstagramWatchdogTest(unittest.TestCase):
         schedule, acquisition, publication = self.run_checks()
         self.assertEqual((schedule.outcome, acquisition.outcome, publication.outcome), ("FAIL", "OK", "OK"))
 
+    def test_recent_success_does_not_hide_previous_schedule_delay(self):
+        self.responses["producer_runs"] = response({"workflow_runs": [
+            action_run(hours=-6), action_run(hours=-1),
+        ]})
+        schedule, acquisition, publication = self.run_checks()
+        self.assertEqual((schedule.outcome, acquisition.outcome, publication.outcome), ("WARN", "OK", "OK"))
+        self.assertIn("previous start interval: 300 min", schedule.detail)
+        self.assertFalse(schedule.repairable)
+        self.assertFalse(watchdog.should_repair_publication((schedule, acquisition, publication)))
+
+    def test_manual_or_queued_runs_do_not_mask_schedule_gap(self):
+        self.responses["producer_runs"] = response({"workflow_runs": [
+            action_run(hours=0, event="workflow_dispatch"), action_run(hours=0, status="queued"),
+            action_run(hours=-1), action_run(hours=-3),
+        ]})
+        schedule = self.run_checks()[0]
+        self.assertEqual(schedule.outcome, "WARN")
+        self.assertIn("previous start interval: 120 min", schedule.detail)
+
+    def test_two_hour_schedule_age_is_a_warning_not_an_outage(self):
+        self.responses["producer_runs"] = response({"workflow_runs": [action_run(hours=-2)]})
+        schedule = self.run_checks()[0]
+        self.assertEqual(schedule.outcome, "WARN")
+        self.assertIn("current age: 120 min", schedule.detail)
+
+    def test_normal_schedule_interval_stays_ok(self):
+        self.responses["producer_runs"] = response({"workflow_runs": [
+            action_run(hours=-1), action_run(hours=-2),
+        ]})
+        schedule = self.run_checks()[0]
+        self.assertEqual(schedule.outcome, "OK")
+        self.assertIn("previous start interval: 60 min", schedule.detail)
+
     def test_missed_schedule_and_authentication_are_independent(self):
         self.responses["producer_runs"] = response({"workflow_runs": [action_run(hours=-13)]})
         self.responses["pages_status"] = self.responses["pages_feed"] = watchdog.Response(404)

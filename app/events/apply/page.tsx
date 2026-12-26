@@ -20,7 +20,7 @@ export default function EventApplicationPage() {
         <div className={styles.intro}>
           <p className={styles.kicker}>イベント主催者の方へ</p>
           <h1 id="event-application-title">イベント開催の<br />申込み</h1>
-          <p>初めて申請する方は、最初に登録メールへ確認コードを送り、到着を待つ間にイベント概要を入力してください。</p>
+          <p>初めて申請する方は、最初にメールへ確認コードを送り、次の画面で6桁のコードとイベント概要を入力してください。コードは発行後10分有効です。</p>
           <a id="screening-form" className={styles.apply} href={applicationPortal} rel="noreferrer">イベント申請アプリを開く <span aria-hidden="true">↗</span></a>
           <small>初回のメール本人確認は1回だけ。受付番号（申請年月＋連番3桁）を保存して詳細入力へ。申請の受付だけでは開催日時は確定しません。</small>
           <a className={styles.guide} href={withBasePath("/manuals/garrawayf-event-application.pdf")} target="_blank" rel="noopener noreferrer">イベント申請マニュアル（PDF）を読む <span aria-hidden="true">↗</span></a>
@@ -41,7 +41,7 @@ export default function EventApplicationPage() {
         </div>
         <aside className={styles.support} aria-labelledby="organizer-help">
           <h2 id="organizer-help">相談・変更したい方へ</h2>
-          <p>旧フォームで提出済みの方は再申請不要です。変更や確認は担当者からのメールに返信してください。新アプリから申請した方は、受付番号と登録メールで手続きを再開してください。</p>
+          <p>旧フォームで提出済みの方は再申請不要です。変更や確認は担当者からのメールに返信してください。新アプリから申請した方は、入口の「申請を再開する」から同じ案件へ。必要な場合は受付番号と登録メールを入力してください。</p>
           <p>メールが届かない場合は迷惑メールフォルダもご確認ください。申請アプリを使えない場合やご相談はこちらへ。</p>
           <a href={`mailto:${CONTACT_EMAILS[0]}`}>{CONTACT_EMAILS[0]}</a>
         </aside>

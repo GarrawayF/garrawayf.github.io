@@ -57,13 +57,20 @@ class OfficialEventEntry(unittest.TestCase):
         self.assertIn('id="screening-form"', page)
         self.assertIn("href={applicationPortal}", page)
         self.assertIn("旧フォームで提出済みの方は再申請不要", page)
-        self.assertIn("旧フォームで申請済みの方は再申請不要", guide)
         self.assertIn("受付番号", page)
         self.assertIn("迷惑メール", page)
-        self.assertIn('href="/events/apply/guide/"', page)
+        self.assertNotIn('href="/events/apply/guide/"', page)
+        self.assertIn('canonical: "https://garrawayf.com/events/apply/"', page)
         for s in (page, guide):
             self.assertNotRegex(s, r"デモ|試験|練習|event-management-demo|/api/github/")
-            for text in ("最終同意", "運営責任者（女将）の開催決裁後", "正式な確定案内", "準備開始・催事開始・催事終了・完全撤収"):
-                self.assertIn(text, s)
-        for text in ("第2希望", "開催確定だけでは掲載されません", "許諾と原稿", "「HP掲載」", "完全撤収後", "終了報告書"):
-            self.assertIn(text, guide)
+        for text in ("最終同意", "運営責任者（女将）の開催決裁後", "正式な確定案内", "準備開始・催事開始・催事終了・完全撤収", "第2希望", "開催確定だけでは掲載されません", "許諾と原稿", "完全撤収後", "終了報告書", "通常とは別の特別承認", "SNS告知はHPとは別"):
+            self.assertIn(text, page)
+        for step in ("申し込む", "日時・内容を調整する", "利用条件に同意する", "開催確定の連絡を確認する", "準備・開催する", "終了報告を出す"):
+            self.assertEqual(page.count("<h3>" + step + "</h3>"), 1)
+        self.assertEqual(page.count('className={styles.number}'), 6)
+        self.assertIn('httpEquiv="refresh"', guide)
+        self.assertIn('withBasePath("/events/apply/")', guide)
+        self.assertIn('href="/events/apply/"', guide)
+        self.assertIn('canonical: "https://garrawayf.com/events/apply/"', guide)
+        self.assertIn('index: false', guide)
+        self.assertNotIn("最終同意", guide)

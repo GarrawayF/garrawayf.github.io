@@ -1,69 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CONTACT_EMAILS } from "../../../site-links";
+import { withBasePath } from "../../../base-path";
 import { SubpageFooter, SubpageHeader } from "../../../subpage-chrome";
-import styles from "./guide.module.css";
+import styles from "../apply.module.css";
 
 export const metadata: Metadata = {
-  title: "イベント主催者ガイド｜正式申込から開催後の報告まで｜Garraway F",
-  description: "Garraway Fでイベントを開く主催者向けに、イベント申請アプリ、開催確定の連絡、当日の運営、終了報告の手順をご案内します。",
+  title: "イベント開催の申込みへ｜Garraway F",
+  description: "イベント申込みの案内は既存の公式申込みページに統合しました。",
+  alternates: { canonical: "https://garrawayf.com/events/apply/" },
+  robots: { index: false, follow: true },
 };
 
-export default function EventHostGuidePage() {
+// A static Pages export cannot rely on a server-side redirect.
+// Keep old shared URLs working, with a visible fallback if refresh is blocked.
+export default function FormerEventGuidePage() {
   return (
-    <div id="top" className="subpage">
+    <main className="subpage" id="top">
+      <meta httpEquiv="refresh" content={`0;url=${withBasePath("/events/apply/")}`} />
       <SubpageHeader />
-      <main className={styles.guide}>
-        <nav className={styles.back} aria-label="イベント申込">
-          <Link href="/events/apply/">← イベント開催の申込入口</Link>
-        </nav>
-        <header className={styles.intro}>
-          <h1>イベント主催者ガイド</h1><p>2026年12月27日改訂</p>
-          <p>開催が確定するのは、運営責任者（女将）の開催決裁後、運営が主催者へ<strong>正式な確定案内</strong>を送った時点です。申請の受付・開催決裁・公式HPへの掲載はそれぞれ別の手続きです。</p>
-          <Link className={styles.action} href="/events/apply/">新規イベント申請の入口へ <span aria-hidden="true">→</span></Link>
-          <p><a href="/manuals/garrawayf-event-application.pdf" target="_blank" rel="noopener noreferrer">イベント申請マニュアル（PDF）を読む ↗</a></p>
-        </header>
-
-        <ol className={styles.steps} aria-label="申請から完了までの6工程">
-          <li>
-            <h2>01 申請・入力</h2>
-            <p>最初にメールアドレスを入力して「確認コードを送る」を押します。次の画面で、届いた6桁のコード（発行後10分有効）、責任者名・イベント名（120文字以内）・概要（200文字以内）を入力し「本人確認して申請する」を押します。発行された7桁の受付番号（年月4桁＋連番3桁、例：2612001）を保存し、詳細入力へ進みます。目的・参加者・日時などを入力して正式に審査申請します。</p>
-            <p>画面の「ホーム」「戻る」で同じ案件を移動できます。あとで続ける場合は詳細の「下書き保存」を利用し、入口の「申請を再開する」を押します。同じ認証済み端末・ブラウザで有効な登録（30日以内）があれば再認証を省略できます。受付番号と登録メールを求められた場合は入力し、必要に応じてメールの再開リンク（10分間・1回限り）か同じメールの6桁コードで本人確認します。旧形式は「旧形式の番号を入力」へ切り替え、数字・A〜Fの8文字（例：GF-12AB-34CD）を入力できます。確認メールが届かない場合は迷惑メールも確認してください。旧フォームで申請済みの方は再申請不要です。これまでどおり、変更や確認は運営からのメールに返信してください。</p><p>通常の施設利用時間は10:00〜20:00（完全撤収まで）。開催前後1時間を準備・撤収の目安として自動設定し、通常は開始11:00以降・終了19:00までとします。時間外や短縮は理由を記入し特別承認を相談してください。特別承認を確約するものではありません。</p>
-          </li>
-          <li>
-            <h2>02 審査・日時調整</h2>
-            <p>新アプリの場合は進捗と次にすることを確認し、運営からの本番日程の候補、企画資料や必要な機材、希望順位・開催日・利用条件をアプリで確認・回答します。連絡や資料提出も同じ案件から行えます。提出期限が表示された場合は、その日までに回答・提出してください。期限や調整に困ったときは案件内の連絡で運営へ相談してください。直接添付はPDF、JPG/JPEG、PNG、WebP、PPTX、DOCX、1ファイル5MiB以内です。大きな資料は閲覧可能なHTTPS共有URLを利用できます。旧フォームで申請済みの場合は、担当者の従来の案内に沿ってお進みください。</p>
-          </li>
-          <li>
-            <h2>03 最終同意</h2>
-            <p>準備開始・催事開始・催事終了・完全撤収の4時刻と、開催条件・主催者同意書30項目の全文を確認し、署名・同意日を入力してアプリで最終同意を提出してください。申請時のチェックだけでは最終同意になりません。旧案件は従来の案内に従ってください。</p>
-          </li>
-          <li>
-            <h2>04 開催決裁・確定</h2>
-            <p>決裁後の確定案内で、採用された希望順位・日付と4時刻が合意内容と一致するか確認してください。違いがある場合は、運営へお知らせください。</p>
-            <p>第2希望で確定した場合は、その日時をお使いください。参加者に案内するのは催事開始と催事終了の時刻です。完全撤収は、片付けと原状復帰を終え、全員が退館する期限です。</p>
-          </li>
-          <li>
-            <h2>05 開催準備・実施</h2>
-            <p>正式開催が確定した後、アプリの開催準備画面でリハーサル日時だけを選択して回答します。本番日時は変更されません。</p>
-            <p>開催確定だけでは掲載されません。公開募集の場合は、掲載の許諾と、公開用のイベント名・団体名・紹介文・催事日時・参加条件・料金・申込方法を運営にお知らせください。招待限定の企画、個人名、連絡先、管理用リンクは掲載しません。</p>
-            <p>SNSの告知許諾はHP掲載の許諾とは別です。公開募集でSNS告知を希望する場合は、運営から依頼された告知文・画像・申込URLまたは募集方法を、同じ案件で提出してください。告知日程は運営と調整し、アプリからSNSへ自動投稿されるわけではありません。</p><p>運営が許諾と原稿を確認し、「HP掲載」を押して<Link href="/events/">公式イベント一覧</Link>への反映を確認します。変更や取り下げは運営へお知らせください。</p>
-            <p>当日は主催者が受付とチェックインを案内し、運営から届いたアンケートのQRコードを参加者にご案内ください。片付けと原状復帰を行い、利用枠の終了までに全員で退館します。</p>
-          </li>
-          <li>
-            <h2>06 終了報告・完了</h2>
-            <p>完全撤収後、同じ案件のアプリで実施日時・参加人数・成果・トラブルや今後の対応などを入力し、写真・実施資料を直接添付または登録済み資料から提出してください。大きな資料は閲覧可能なHTTPS共有URLでも提出できます。資料や写真に公開できない部分がある場合は、提出時に利用条件をお知らせください。</p>
-            <p><strong>終了報告を提出したら、主催者の手続きは完了です。</strong>運営が受領を確認します。旧フォームで申請済みの方は従来の案内に沿って終了報告書・実施資料をお送りください。</p>
-          </li>
-        </ol>
-
-        <aside className={styles.help} aria-labelledby="host-contact">
-          <h2 id="host-contact">申込みに困ったとき・申込後の変更</h2>
-          <p>旧フォームで申請済みの方は、運営から案内されたメールに返信してください。新アプリから申請した方は、入口の「申請を再開する」から同じ案件へ。受付番号と登録メールが必要な場合は入力してください。結果が不明な場合は重複送信・再申請せず、同じ案件の最新状態を確認してください。初めて相談する方や申請アプリが開けない方は、イベント名と相談内容を問い合わせ窓口へお送りください。</p>
-          <a className={styles.mail} href={`mailto:${CONTACT_EMAILS[0]}`}>{CONTACT_EMAILS[0]}</a>
-        </aside>
-      </main>
+      <section className={styles.hero}>
+        <div className={styles.intro}>
+          <h1>イベント開催の申込み</h1>
+          <p>ご案内は公式申込みページに統合しました。</p>
+          <Link className={styles.apply} href="/events/apply/">申込みページを開く <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
       <SubpageFooter />
-    </div>
+    </main>
   );
 }

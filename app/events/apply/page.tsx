@@ -23,7 +23,7 @@ export default function EventApplicationPage() {
           <h1 id="event-application-title">イベント開催の<br />申込み</h1>
           <p className={styles.lead}>申込みから開催後の報告まで、ひとつのアプリで進められます。</p>
           <a id="screening-form" className={styles.apply} href={applicationPortal} rel="noreferrer">イベント申請アプリを開く <span aria-hidden="true">↗</span></a>
-          <p className={styles.firstAction}><strong>まずはメールアドレスを入力。</strong><br />初めての方も、申請の続きから進む方も、同じアプリをご利用ください。</p>
+          <p className={styles.firstAction}><strong>最初に希望日程とイベント概要をお知らせください。</strong><br />初めての方も、申請の続きから進む方も、同じアプリをご利用ください。</p>
         </div>
         <div className={styles.photo}>
           <img src={withBasePath("/images/floor-living-lab.webp")} alt="Garraway Fのリビングラボ" width={585} height={438} />
@@ -39,16 +39,17 @@ export default function EventApplicationPage() {
           <li>
             <span className={styles.number} aria-hidden="true">01</span>
             <div>
-              <p className={styles.phase}>申請・入力</p>
-              <h3>申し込む</h3>
-              <p>メールで本人確認し、イベント名と概要を入力。受付番号を保存して、詳細入力・審査申請へ進みます。</p>
+              <p className={styles.phase}>申請・希望日程</p>
+              <h3>希望日程を伝えて申し込む</h3>
+              <p>メールで本人確認し、第1希望・必要に応じて第2希望の日時、イベント名・概要を入力して申し込みます。希望日時はまだ確定ではありません。</p>
               <details className={styles.detail}>
-                <summary>最初の入力と再開方法</summary>
+                <summary>希望日時の選び方・申請の再開</summary>
+                <p>施設利用は通常10:00〜20:00（完全撤収まで）。準備・撤収は各1時間が基本のため、通常のイベントは11:00以降に開始、19:00までに終了します。10:00より前・20:00を超える利用には、通常とは別の特別承認が必要です。希望に添えないこともあります。準備・撤収を短縮したい場合は理由を伝えてください。</p>
                 <ol className={styles.miniSteps}>
                   <li>メールアドレスを入れ「確認コードを送る」を押す。</li>
-                  <li>届いた6桁のコード（10分有効）、責任者名、イベント名（120文字以内）、概要（200文字以内）を入力。</li>
+                  <li>届いた6桁のコード（10分有効）と責任者名を入力。希望日時、イベント名（120文字以内）、概要（200文字以内）を入力。</li>
                   <li>「本人確認して申請する」を押して7桁の受付番号（例：2612001）を保存。</li>
-                  <li>アプリで目的・参加者・希望日時などを確認し、詳細を入力して審査申請。</li>
+                  <li>アプリで目的・参加者などを確認し、必要な詳細を入力して審査申請。希望日時は同じ案件で確認できます。</li>
                 </ol>
                 <p>途中でやめる場合は「下書き保存」。続きは入口の「申請を再開する」から同じ案件を開いてください。同じ認証済み端末では、有効な登録があれば30日以内の再認証を省略できます。</p>
                 <p>必要な場合は受付番号と登録メールを入力し、メールの再開リンク（10分・1回限り）または6桁コードで本人確認。旧形式の番号（例：GF-12AB-34CD）は「旧形式の番号を入力」から。</p>
@@ -58,12 +59,11 @@ export default function EventApplicationPage() {
           <li>
             <span className={styles.number} aria-hidden="true">02</span>
             <div>
-              <p className={styles.phase}>審査・日時調整</p>
-              <h3>日時・内容を調整する</h3>
-              <p>運営からの連絡を確認し、希望日・イベント内容・必要な資料や機材について回答します。</p>
+              <p className={styles.phase}>審査・日程調整</p>
+              <h3>審査・日程を調整する</h3>
+              <p>運営が会場の空きとイベント内容を確認します。連絡を受けたら、候補日時の調整や必要な資料・機材について回答してください。</p>
               <details className={styles.detail}>
                 <summary>日時・資料を確認する</summary>
-                <p>施設利用は通常10:00〜20:00（完全撤収まで）。準備・撤収は各1時間が基本のため、通常のイベントは11:00以降に開始、19:00までに終了します。10:00より前・20:00を超える利用には、通常とは別の特別承認が必要です。希望に添えないこともあります。準備・撤収を短縮したい場合は理由を伝えてください。</p>
                 <p>資料の提出期限が表示されたら、その日までに提出してください。PDF、JPG/JPEG、PNG、WebP、PPTX、DOCXの添付は1ファイル5MiB以内。大きな資料は閲覧可能なHTTPS共有リンクをお知らせください。</p>
               </details>
             </div>
@@ -71,8 +71,8 @@ export default function EventApplicationPage() {
           <li>
             <span className={styles.number} aria-hidden="true">03</span>
             <div>
-              <p className={styles.phase}>最終同意</p>
-              <h3>利用条件に同意する</h3>
+              <p className={styles.phase}>同意書確認</p>
+              <h3>同意書を確認して同意する</h3>
               <p>日時と利用条件が決まったら、主催者同意書の内容を読み、署名・同意日を入力します。</p>
               <details className={styles.detail}>
                 <summary>同意する内容</summary>
@@ -83,7 +83,7 @@ export default function EventApplicationPage() {
           <li className={styles.confirmCard}>
             <span className={styles.number} aria-hidden="true">04</span>
             <div>
-              <p className={styles.phase}>開催決裁・確定</p>
+              <p className={styles.phase}>開催確定</p>
               <h3>開催確定の連絡を確認する</h3>
               <p><strong>ここで開催が確定します。</strong>運営からの正式な確定案内で、開催日と時間を確認してください。</p>
               <details className={styles.detail}>

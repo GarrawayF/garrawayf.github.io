@@ -63,11 +63,13 @@ class OfficialEventEntry(unittest.TestCase):
         self.assertIn('canonical: "https://garrawayf.com/events/apply/"', page)
         for s in (page, guide):
             self.assertNotRegex(s, r"デモ|試験|練習|event-management-demo|/api/github/")
-        for text in ("最終同意", "運営責任者（女将）の開催決裁後", "正式な確定案内", "準備開始・催事開始・催事終了・完全撤収", "第2希望", "開催確定だけでは掲載されません", "許諾と原稿", "完全撤収後", "終了報告書", "通常とは別の特別承認", "SNS告知はHPとは別"):
+        for text in ("申請・希望日程", "審査・日程調整", "同意書確認", "開催確定", "運営責任者（女将）の開催決裁後", "正式な確定案内", "準備開始・催事開始・催事終了・完全撤収", "第2希望", "開催確定だけでは掲載されません", "許諾と原稿", "完全撤収後", "終了報告書", "通常とは別の特別承認", "SNS告知はHPとは別"):
             self.assertIn(text, page)
-        for step in ("申し込む", "日時・内容を調整する", "利用条件に同意する", "開催確定の連絡を確認する", "準備・開催する", "終了報告を出す"):
+        for step in ("希望日程を伝えて申し込む", "審査・日程を調整する", "同意書を確認して同意する", "開催確定の連絡を確認する", "準備・開催する", "終了報告を出す"):
             self.assertEqual(page.count("<h3>" + step + "</h3>"), 1)
         self.assertEqual(page.count('className={styles.number}'), 6)
+        self.assertLess(page.index("第1希望・必要に応じて第2希望"), page.index("審査・日程調整"))
+        self.assertIn("希望日時はまだ確定ではありません", page)
         self.assertIn('httpEquiv="refresh"', guide)
         self.assertIn('withBasePath("/events/apply/")', guide)
         self.assertIn('href="/events/apply/"', guide)

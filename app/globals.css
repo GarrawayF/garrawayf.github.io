@@ -8,6 +8,7 @@
   --cream: #f4faff;
   --paper: #ffffff;
   --blue: #258bff;
+  --blue-cta: #1567bd;
   --pink: #ff2d86;
   --yellow: #bde7ff;
   --mint: #ffe1ed;
@@ -174,7 +175,7 @@ a:focus-visible, summary:focus-visible {
   min-width: 240px;
   padding: 18px 20px 18px 24px;
   border-radius: 999px;
-  background: var(--blue);
+  background: var(--blue-cta);
   color: white;
   box-shadow: 4px 4px 0 var(--ink);
   font-size: 14px;
@@ -182,7 +183,7 @@ a:focus-visible, summary:focus-visible {
   transition: transform .2s ease, box-shadow .2s ease;
 }
 .primaryButton:hover { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
-.primaryButton span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: white; color: var(--blue); }
+.primaryButton span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: white; color: var(--blue-cta); }
 .textButton { border-bottom: 2px solid var(--ink); padding: 8px 0; font-size: 14px; font-weight: 800; }
 .textButton span { margin-left: 15px; }
 
@@ -242,16 +243,15 @@ a:focus-visible, summary:focus-visible {
 
 .ticker { overflow: hidden; border-bottom: 1.5px solid var(--ink); background: var(--pink); }
 .ticker > div {
-  width: max-content;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 28px;
-  padding: 14px 0;
-  animation: marquee 25s linear infinite;
+  gap: 9px 28px;
+  padding: 14px 12px;
   font: 900 18px/1 "Archivo Black", "Noto Sans JP", sans-serif;
 }
 .ticker i { font-style: normal; color: var(--cream); }
-@keyframes marquee { to { transform: translateX(-50%); } }
 
 .stats {
   display: grid;
@@ -4735,7 +4735,7 @@ a:focus-visible, summary:focus-visible {
 }
 
 /* Visual hierarchy: graphic accents stay subordinate to the text and actions. */
-#top .hero .primaryButton { box-shadow: 4px 4px 0 var(--pink); }
+#top .hero .primaryButton { box-shadow: 4px 4px 0 var(--pink); background: var(--blue-cta); color: white; }
 #top .hero .textButton { text-underline-offset: .28em; }
 #top .hero .eyebrow { line-height: 1.35; }
 #top .heroStatus small { color: #344052; opacity: 1; }
@@ -4873,4 +4873,14 @@ a:focus-visible, summary:focus-visible {
   #engine .flowCore { padding-inline: 9px; gap: 7px 8px; }
   #engine .flowCard > .flowOutput { padding-inline: 9px; }
   #engine .flowCard:not(:last-child)::after { left: 12px; }
+}
+
+/* Temporary closure status; ordinary opening hours and brand palette stay unchanged. */
+#top .heroHoliday .statusDot { background: #c33b36; box-shadow: 0 0 0 5px rgba(195,59,54,.15); flex-shrink: 0; }
+#top .heroHoliday div { flex-wrap: wrap; gap: 3px 12px; }
+#top .heroHoliday b, #top .heroHoliday small { font-family: "Noto Sans JP", sans-serif; font-size: 14px; color: #8a251e; opacity: 1; letter-spacing: 0; }
+#top .heroHoliday small { display: inline; font-weight: 700; }
+.accessHoliday { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 20px 0; padding: 12px 14px; border-left: 4px solid #c33b36; background: #fff3e2; color: #8a251e; font-size: 14px; line-height: 1.5; }
+@media (max-width: 680px) {
+  .ticker > div { gap: 7px 14px; }
 }

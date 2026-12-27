@@ -5,6 +5,8 @@ import { withBasePath } from "./base-path";
 import { SITE_LINKS } from "./site-links";
 import MobileMenu from "./mobile-menu";
 import Phrase from "./phrase";
+import HolidayHours from "./holiday-hours";
+import { listingBuildTime } from "./site-updates";
 
 export const metadata: Metadata = {
   description: "Garraway F（ギャラウェイ エフ）は、社会課題の解決に挑むトヨタのリビングラボです。福岡・天神CLASS 3階で、企業やスタートアップが地域の人たちと出会い、解決のアイデアを一緒に考え、現場で試す。そんな挑戦をともにする仲間づくりの場です。",
@@ -226,17 +228,13 @@ export default function Home() {
           <div className="heroF" aria-hidden="true">F</div>
         </div>
 
-        <div className="heroStatus">
-          <span className="statusDot" />
-          <div><b>OPEN WEEKDAYS</b><small>MON–FRI / 10:00–20:00</small></div>
-        </div>
+        <HolidayHours initialNow={listingBuildTime} location="hero" />
       </section>
 
       <div className="ticker" aria-label="Garraway Fの合言葉">
         <div>
-          <span>SERENDIPITY</span><i>✦</i><span>CO-CREATION</span><i>✦</i>
-          <span>やりましょうよ！</span><i>✦</i><span>SERENDIPITY</span><i>✦</i>
-          <span>CO-CREATION</span><i>✦</i><span>やりましょうよ！</span><i>✦</i>
+          <span>SERENDIPITY</span><i aria-hidden="true">✦</i><span>CO-CREATION</span><i aria-hidden="true">✦</i>
+          <span>やりましょうよ！</span>
         </div>
       </div>
 
@@ -486,6 +484,7 @@ export default function Home() {
         <div className="accessCopy">
           <div className="sectionKicker">09 <span /> ACCESS</div>
           <h2><span className="wordUnit">天神の、</span><br /><em><span className="wordUnit">まちの</span><wbr /><span className="wordUnit">リビングへ。</span></em></h2>
+          <HolidayHours initialNow={listingBuildTime} location="access" />
           <div className="accessDetails">
             <div><span>OPEN</span><b>10:00–20:00</b><small>MON–FRI</small></div>
             <div><span>ADDRESS</span><p>〒810-0021<br />福岡市中央区今泉1丁目19番22号<br /><b>天神CLASS 3階</b></p></div>

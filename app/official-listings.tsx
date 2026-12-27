@@ -6,6 +6,8 @@ import { withBasePath } from "./base-path";
 import { eventStartsAt, formatEventDate, formatEventHours, getEventState, sortEvents } from "./event-schedule";
 import { siteUpdatesSchema, visitorListings, type SiteEvent, type SiteNotice, type SiteUpdates } from "./site-updates-schema";
 import { useEventClock } from "./use-event-clock";
+import { useHolidayClosure } from "./holiday-hours";
+import { holidayCommunityHours } from "./holiday-closure";
 import { mergePublicEvents, publicEventsUrl, readPublicEvents, type PublicSnapshot } from "./published-events";
 import styles from "./official-updates.module.css";
 
@@ -63,7 +65,7 @@ const isCommunityChat = (event: SiteEvent) => /^第\d+回\s*ギャラ談$/.test(
 
 const communityHours = "月曜〜金曜 14:00・17:00｜1日2回開催中";
 
-function CommunityChats({ events, ended = false, now }: { events: SiteEvent[]; ended?: boolean; now: number }) {
+function CommunityChats({ events, ended = false, now, holiday = false }: { events: SiteEvent[]; ended?: boolean; now: number; holiday?: boolean }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const next = ended ? undefined : events.find((event) => {
     const start = eventStartsAt(event);
@@ -85,7 +87,7 @@ function CommunityChats({ events, ended = false, now }: { events: SiteEvent[]; e
   return (
     <section id="gyaradan" className={styles.communitySection} aria-labelledby="gyaradan-title">
       <h4 id="gyaradan-title">定期交流会「ギャラ談」</h4>
-      <p>{communityHours}</p>
+      <p>{holiday ? holidayCommunityHours : communityHours}</p>
       {list}
     </section>
   );
@@ -154,6 +156,7 @@ export default function OfficialListings({ notices: builtNotices, events: builtE
     ...notices.filter((notice) => notice.expires_on).map((notice) => ({ date: notice.expires_on })),
   ], [events, notices]);
   const now = useEventClock(schedule, initialNow);
+  const holiday = useHolidayClosure(initialNow);
   const displayedNotices = notices
     .filter((notice) => !notice.expires_on || getEventState({ date: notice.expires_on }, now) === "upcoming")
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -204,10 +207,10 @@ export default function OfficialListings({ notices: builtNotices, events: builtE
         {compact ? (
           <Link className={styles.communityCard} href="/events/#gyaradan">
             <strong>定期交流会「ギャラ談」</strong>
-            <span>{communityHours}</span>
+            <span>{holiday ? holidayCommunityHours : communityHours}</span>
             <span className={styles.communityCardAction}>日程・詳細を見る <b aria-hidden="true">→</b></span>
           </Link>
-        ) : <CommunityChats events={nextChats} now={now} />}
+        ) : <CommunityChats events={nextChats} now={now} holiday={holiday} />}
       </section>
       {!compact && (
         <section aria-labelledby="past-events">

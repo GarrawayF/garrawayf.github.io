@@ -4,6 +4,7 @@ import { withBasePath } from "../../base-path";
 import { CONTACT_EMAILS } from "../../site-links";
 import { SubpageFooter, SubpageHeader } from "../../subpage-chrome";
 import styles from "./apply.module.css";
+import ApplicationConsent from "./application-consent";
 
 export const metadata: Metadata = {
   title: "イベント開催の申込み｜Garraway F",
@@ -20,21 +21,36 @@ export default function EventApplicationPage() {
       <section className={styles.hero} aria-labelledby="event-application-title">
         <div className={styles.intro}>
           <p className={styles.kicker}>イベント主催者の方へ</p>
-          <h1 id="event-application-title">イベント開催の<br />申込み</h1>
-          <p className={styles.lead}>申込みから開催後の報告まで、ひとつのアプリで進められます。</p>
-          <a id="screening-form" className={styles.apply} href={applicationPortal} rel="noreferrer">イベント申請アプリを開く <span aria-hidden="true">↗</span></a>
-          <p className={styles.firstAction}><strong>最初に希望日程とイベント概要をお知らせください。</strong><br />初めての方も、申請の続きから進む方も、同じアプリをご利用ください。</p>
+          <h1 id="event-application-title">イベントを、<br />一緒につくる。</h1>
+          <p className={styles.lead}>Garraway Fは、単なる会場貸しではありません。社会課題に挑む人と仲間が出会い、小さな実践につなげる共創の場です。理念に共感し、運営と一緒にイベントをつくる方を歓迎します。</p>
+          <p className={styles.key}>日程は未定でも申請できます。</p>
+          <p className={styles.safety}>申込みは開催確定ではありません。審査・日程調整・同意書確認の後、女将の決裁と正式な確定案内をお待ちください。</p>
+          <ApplicationConsent applicationPortal={applicationPortal} />
+          <a id="application-resume" className={styles.resume} href={applicationPortal} rel="noreferrer">申請を再開する</a>
+          <p className={styles.firstAction}>初めての方・続きから進む方は同じ申請アプリです。再開する方は、公式アプリが開いたら「申請を再開する」を選択してください。</p>
+          <div className={styles.quickLinks}>
+            <a href="#application-hours">利用時間を確認</a>
+            <a href="#application-manual">詳しいマニュアル</a>
+          </div>
         </div>
-        <div className={styles.photo}>
+        <figure className={styles.photo}>
           <img src={withBasePath("/images/floor-living-lab.webp")} alt="Garraway Fのリビングラボ" width={585} height={438} />
-        </div>
+          <figcaption>人・問い・仲間が出会う、まちのリビングラボ。</figcaption>
+        </figure>
       </section>
 
       <section className={styles.flow} aria-labelledby="application-steps">
         <div className={styles.flowIntro}>
           <h2 id="application-steps">開催までの流れ</h2>
-          <p>主催者が行うことを、6つのステップでご案内します。</p>
+          <p>主催者が行うことを、3つの流れと正式な6工程でご案内します。</p>
         </div>
+        <ol className={styles.groups}>
+          <li><b aria-hidden="true">1</b><div><h3>希望を伝える</h3><p>日程は未定でも申請できます。正式な審査申請までに日程を入力します。</p></div></li>
+          <li><b aria-hidden="true">2</b><div><h3>一緒に調整する</h3><p>審査・日程調整・同意書確認。女将の決裁と正式案内で開催確定。</p></div></li>
+          <li><b aria-hidden="true">3</b><div><h3>開催し、報告する</h3><p>準備・開催・完全撤収、終わったら同じ案件で終了報告。</p></div></li>
+        </ol>
+        <details className={styles.fullsteps}>
+          <summary>正式な6工程を見る</summary>
         <ol className={styles.steps} aria-label="申込みから終了報告までの6ステップ">
           <li>
             <span className={styles.number} aria-hidden="true">01</span>
@@ -122,12 +138,22 @@ export default function EventApplicationPage() {
             </div>
           </li>
         </ol>
+        </details>
         <p className={styles.caution}>※ 申込みだけでは開催は確定しません。ステップ04の正式な確定案内をお待ちください。</p>
       </section>
 
-      <section className={styles.after} aria-labelledby="organizer-help">
+      <section className={styles.hours} id="application-hours" aria-labelledby="application-hours-title">
+        <h2 id="application-hours-title">利用時間</h2>
+        <p className={styles.time}><strong>10:00–20:00</strong><span>完全撤収まで</span></p>
+        <p>準備・撤収は原則各1時間。通常は11:00以降に開始、19:00までに終了します。</p>
+        <p><strong>10:00より前、20:00を超える利用は通常とは別の特別承認が必要</strong>です。希望に添えない場合もあります。準備・撤収を短縮する場合は理由を伝えてください。</p>
+        <p className={styles.firstAction}>年末年始休館：12/26〜1/5、1/6再開。</p>
+      </section>
+
+      <section className={styles.after} id="application-manual" aria-labelledby="organizer-help">
         <div>
-          <h2>詳しい操作を確認する</h2>
+          <h2>必要なときだけ、詳しく</h2>
+          <p>操作方法・資料提出・HP掲載・SNS・当日の注意・正式同意書はマニュアルで確認できます。</p>
           <p>手元で見ながら進める場合は、マニュアルのPDF版をご利用ください。</p>
           <a className={styles.guide} href={withBasePath("/manuals/garrawayf-event-application.pdf")} target="_blank" rel="noopener noreferrer">イベント申請マニュアル（PDF） <span aria-hidden="true">↗</span></a>
         </div>

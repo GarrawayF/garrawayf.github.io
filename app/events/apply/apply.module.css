@@ -92,3 +92,48 @@ body:has(.official) :global(.preopenNotice) { display: none; }
   .flowIntro { padding-top: 20px; margin-bottom: 14px; }
   .flowIntro h2 { font-size: 1.55rem; }
 }
+
+/* D: the approved original A explanation, with consent only at new application. */
+.intro .key { color: #164c86; font-weight: 800; margin-bottom: 8px; }
+.intro .safety { background: #edf5ff; border-left: 4px solid #164c86; padding: 10px 12px; margin-bottom: 12px; font-size: .95rem; line-height: 1.5; }
+.intro > .apply { border: 2px solid var(--ink); cursor: pointer; font: inherit; font-weight: 800; text-align: center; justify-content: center; width: 100%; }
+.intro .resume { display: inline-flex; align-items: center; min-height: 44px; color: #164c86; text-decoration: underline; text-underline-offset: 3px; font-weight: 800; margin-top: 4px; }
+.intro .firstAction { margin: 0 0 6px; font-size: .875rem; line-height: 1.5; }
+.quickLinks { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.quickLinks a { display: inline-flex; align-items: center; min-height: 44px; color: #164c86; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.photo { margin: 0; min-width: 0; }
+.photo figcaption { font-size: .875rem; line-height: 1.5; margin-top: 6px; color: #465366; }
+.groups { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; }
+.groups li { display: flex; align-items: flex-start; min-width: 0; gap: 12px; padding: 14px; border: 1px solid #b9c0c8; background: #fff; }
+.groups b { color: #164c86; min-width: 28px; font-size: 1.65rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.groups h3 { font-size: 1.12rem; margin: 0 0 6px; line-height: 1.3; font-weight: 800; }
+.groups p { font-size: 1rem; margin: 0; line-height: 1.55; }
+.fullsteps { border-top: 1px solid #b9c0c8; margin-top: 10px; }
+.fullsteps > summary { display: list-item; cursor: pointer; color: #164c86; font-weight: 800; min-height: 44px; padding: 10px 0; line-height: 1.5; }
+.fullsteps[open] > summary { margin-bottom: 8px; }
+.hours { width: min(1420px, 100%); padding: 24px clamp(20px,5vw,78px); margin: 0 auto; border-top: 2px solid var(--ink); }
+.hours h2 { font-size: clamp(1.4rem,2.8vw,2rem); line-height: 1.25; margin: 0 0 14px; font-weight: 900; }
+.hours p { line-height: 1.6; margin: 8px 0; }
+.hours .time { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; color: #164c86; }
+.time strong { font-size: clamp(2rem,6vw,3.2rem); line-height: 1.2; }
+.time span { font-weight: 800; }
+.hours,.after { scroll-margin-top: 100px; }
+.policyDialog { position: fixed; inset: 0; width: min(540px,calc(100% - 24px)); max-width: calc(100% - 24px); max-height: calc(100dvh - 24px); margin: auto; border: 0; padding: 0; overflow: auto; border-radius: 8px; background: #fff; color: var(--ink); box-shadow: 0 18px 80px #0005; }
+.policyDialog::backdrop { background: #242426a6; }
+.policyInner { padding: clamp(16px,4vw,28px); }
+.policyTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .875rem; font-weight: 800; }
+.closePolicy { min-height: 44px; border: 1px solid #718096; color: var(--ink); background: #fff; font: inherit; font-weight: 750; padding: 8px 14px; cursor: pointer; }
+.policyInner h2 { font-size: clamp(1.5rem,6.5vw,2rem); line-height: 1.25; margin: 8px 0 14px; font-weight: 900; }
+.policyInner .policyCopy { padding: 12px; background: #edf5ff; border-left: 4px solid #164c86; font-size: 1rem; line-height: 1.5; margin: 8px 0; }
+.policyInner .policyNote { margin: 8px 0; font-size: .9rem; line-height: 1.5; color: #465366; }
+.policyInner .apply { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; margin-top: 10px; }
+.intro .resume:focus-visible,.quickLinks a:focus-visible,.fullsteps > summary:focus-visible,.closePolicy:focus-visible { outline: 3px solid #1b6cc7; outline-offset: 3px; }
+@media(max-width:760px){
+  .hero .photo { display: block; margin-top: 14px; }
+  .hero .photo img { aspect-ratio: 2.8/1; }
+  .intro h1 { font-size: clamp(2rem,8.1vw,3.1rem); }
+  .groups { grid-template-columns: minmax(0,1fr); }
+  .groups li { padding: 10px; }
+  .hours { padding-block: 20px; }
+  .hours,.after { scroll-margin-top: 90px; }
+}
